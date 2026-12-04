@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Isometric parcel with lime dimension lines (brand). -->
+    <path android:fillColor="#C89B63" android:pathData="M54,32 L76,43 L54,54 L32,43 Z" />
+    <path android:fillColor="#E3CFA3" android:pathData="M51.5,33.25 L56.5,30.75 L78.5,41.75 L73.5,44.25 Z" />
+    <path android:fillColor="#8E6B41" android:pathData="M32,43 L54,54 L54,77 L32,66 Z" />
+    <path android:fillColor="#A8804F" android:pathData="M76,43 L54,54 L54,77 L76,66 Z" />
+    <path android:strokeColor="#C6FF3D" android:strokeWidth="2.4" android:strokeLineCap="round"
+        android:pathData="M27,45 L27,66 M31,72 L51,82 M57,82 L79,71" />
+    <path android:fillColor="#C6FF3D" android:pathData="M27,45m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0 M27,66m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+</vector>
