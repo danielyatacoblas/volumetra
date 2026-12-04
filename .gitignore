@@ -1,0 +1,30 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# IDE
+.idea/
+*.iml
+.kotlin/
+
+# Signing and secrets: never commit
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Model weights are downloaded by tools/download_model.ps1, not committed
+app/src/main/assets/models/*.tflite
+
+# OS
+.DS_Store
+Thumbs.db
