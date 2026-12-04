@@ -103,7 +103,11 @@ fun HomeScreen(
             val settingsLabel = stringResource(R.string.home_settings)
             IconButton(
                 onClick = onSettings,
-                modifier = Modifier.testTag("open-settings").semantics { contentDescription = settingsLabel }
+                // Material icon buttons are 40 dp; force the full 48 dp target.
+                modifier = Modifier
+                    .size(MinTouchTarget)
+                    .testTag("open-settings")
+                    .semantics { contentDescription = settingsLabel }
             ) { SettingsIcon(VolumetraTheme.colors.textSecondary) }
         }
         // Decorative illustration (no semantics); its fixed height holds no text.

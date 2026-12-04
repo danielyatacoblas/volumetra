@@ -47,7 +47,7 @@ class DemoFlowTest {
     /** Text as the running activity shows it, so the test passes in any app or system language. */
     private fun text(@StringRes id: Int, vararg args: Any): String {
         var out = ""
-        scenario!!.onActivity { out = it.getString(id, *args) }
+        scenario!!.onActivity { out = if (args.isEmpty()) it.getString(id) else it.getString(id, *args) }
         return out
     }
 

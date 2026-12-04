@@ -58,6 +58,7 @@ fun TicketScreen(
     ticket: TicketData,
     exported: Boolean,
     onShare: () -> Unit,
+    onSharePdf: () -> Unit,
     onNewMeasurement: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -157,14 +158,20 @@ fun TicketScreen(
                 }
             }
         )
-        // Buttons wrap to a second line at large font sizes.
+        // Both shares side by side, the new measurement below; rows wrap further at large font sizes.
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(VSpace.s),
-            verticalArrangement = Arrangement.spacedBy(VSpace.s)
+            verticalArrangement = Arrangement.spacedBy(VSpace.s),
+            maxItemsInEachRow = 2
         ) {
             PrimaryButton(stringResource(R.string.ticket_share_csv), onShare, Modifier.weight(1f))
-            GhostButton(stringResource(R.string.ticket_new_measurement), onNewMeasurement)
+            PrimaryButton(
+                stringResource(R.string.ticket_share_pdf),
+                onSharePdf,
+                Modifier.weight(1f).testTag("share-pdf")
+            )
+            GhostButton(stringResource(R.string.ticket_new_measurement), onNewMeasurement, Modifier.weight(1f))
         }
     }
 }
