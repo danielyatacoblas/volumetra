@@ -78,6 +78,14 @@ Everything runs on the phone. The build fails if any merged manifest asks for th
 
 **Settings → Tema:** System (default), Light or Dark; the choice is saved and the palette animates over 300 ms. Every text and accent token passes WCAG AA in both themes (unit-tested). The camera view keeps the dark palette on purpose: glass panels and lime readouts must stay legible over any live image ([ADR 0006](docs/adr/0006-dark-camera-surface.md)).
 
+## Languages, accessibility and PDF ticket (v0.3.0)
+
+| English UI | Share the ticket as PDF | Language setting |
+|---|---|---|
+| <img src="docs/screenshots/v0.3/home-en.png" width="220"> | <img src="docs/screenshots/v0.3/ticket-pdf.png" width="220"> | <img src="docs/screenshots/v0.3/settings-language.png" width="220"> |
+
+Sample output: [`docs/ticket-sample.pdf`](docs/ticket-sample.pdf) (demo data). Accessibility notes and how to test with TalkBack: [`docs/accessibility.md`](docs/accessibility.md).
+
 ## Value proposition and business model
 
 > **Proposal, not a running business.** Nothing below has been validated with paying customers.
@@ -170,7 +178,7 @@ tools/                  Model download, 16 KB check, showcase and demo recording
 | `feature/*`, `chore/*`, `docs/*` | One unit of work each | `develop` | PR with description and checks |
 | `hotfix/*` | Urgent fix from `main` | `main`, then `staging` and `develop` | PR + green CI |
 
-Real history up to v0.2.0 (every merge is a pull request):
+Real history up to v0.3.0 (every merge is a pull request):
 
 ```mermaid
 gitGraph
@@ -258,6 +266,30 @@ gitGraph
    merge develop
    checkout main
    merge staging tag: "v0.2.0"
+   checkout develop
+   branch feature/i18n
+   commit id: "Spanish and English"
+   checkout develop
+   merge feature/i18n
+   checkout develop
+   branch feature/accessibility
+   commit id: "TalkBack, touch targets, font scale"
+   checkout develop
+   merge feature/accessibility
+   checkout develop
+   branch feature/ticket-pdf
+   commit id: "Ticket as PDF, share"
+   checkout develop
+   merge feature/ticket-pdf
+   checkout develop
+   branch chore/release-0.3.0
+   commit id: "Changelog 0.3.0, demo video"
+   checkout develop
+   merge chore/release-0.3.0
+   checkout staging
+   merge develop
+   checkout main
+   merge staging tag: "v0.3.0"
 ```
 
 ## Quality
@@ -267,7 +299,8 @@ gitGraph
 | Style | ktlint 1.8 (`android_studio`), `.editorconfig` |
 | Static analysis | Android Lint on every module |
 | Unit tests (JVM) | Geometry end-to-end on synthetic depth, RANSAC, min-area rectangle, homography, IMU math, YUV, letterbox, NMS, SSD/YOLOX decoding, accelerator chain, percentiles, thermal governor and hysteresis, pipeline backpressure, history codec, CSV, ticket maths |
-| Instrumented tests | Compose end-to-end flows (onboarding, demo → ticket, HUD, history), real thermal monitor and hint session, LiteRT chain with the real model |
+| Accessibility | TalkBack labels and merged readouts checked by `AccessibilityTest`; 48 dp targets; [docs/accessibility.md](docs/accessibility.md) |
+| Instrumented tests | Compose end-to-end flows (onboarding, demo → ticket, HUD, history, settings), PDF generation, real thermal monitor and hint session, LiteRT chain with the real model |
 | Benchmarks | Macrobenchmark: cold startup and 60 s of measuring with per-stage trace metrics |
 | CI | GitHub Actions on `main`, `staging`, `develop` and every PR: `./gradlew ciCheck` (ktlint + lint + test + assembleDebug) |
 | Release | Signed APK, `apksigner verify`, 16 KB alignment (`tools/check_16kb.py`), SHA-256 checksums in every Release |
@@ -297,7 +330,7 @@ Only our own measurements go here. Accuracy goal: ≤ 1 cm or ≤ 5 % against a 
 
 1. On an Android 12+ phone, tap **[Download APK](https://github.com/danielyatacoblas/volumetra/releases/latest/download/volumetra.apk)** or scan the QR above.
 2. Open the file and allow installs from that source when Android asks.
-3. Tap **Ver demo** to measure a synthetic parcel without a box; **Medir una caja** uses ARCore when the phone supports it.
+3. Tap **See demo** (*Ver demo*) to measure a synthetic parcel without a box; **Measure a box** (*Medir una caja*) uses ARCore when the phone supports it. The UI follows the phone language (English or Spanish); change it in Settings on Android 13+.
 
 Every Release lists `SHA256SUMS.txt`. Check the file before installing:
 
@@ -338,8 +371,7 @@ Checked against official pages on 2026-12-04.
 
 ## Roadmap
 
-- ✅ **v0.1.0:** MVP. ✅ **v0.1.1:** contrast hotfix. ✅ **v0.2.0:** light, dark and system themes with a settings screen.
-- **v0.3.0:** accessibility, Spanish/English, shareable PDF ticket.
+- ✅ **v0.1.0:** MVP. ✅ **v0.1.1:** contrast hotfix. ✅ **v0.2.0:** light, dark and system themes. ✅ **v0.3.0:** Spanish/English, accessibility, shareable PDF ticket.
 - **Next:** accuracy table with ~30 real boxes; per-SoC table (Snapdragon NPU, Tensor, Dimensity, a budget phone); real-phone video; retrain the detector on our own box photos.
 - **Later:** "space mode" (does this box fit in a trunk or shelf gap?), tap-to-segment for non-box objects, ONNX Runtime + QNN on Snapdragon, per-SoC AOT models, Play release.
 
@@ -349,7 +381,8 @@ Checked against official pages on 2026-12-04.
 - Built for box-shaped parcels; bags and irregular objects are not measured correctly yet.
 - The detector is COCO pre-trained, not yet retrained on parcel photos.
 - Depth quality depends on the phone; without Depth the manual-corner flow is slower.
-- The screenshots and video come from the emulator in demo mode, not from a real phone.
+- The screenshots and video come from the emulator in demo mode (release build), not from a real phone.
+- On Android 12 the in-app language row is hidden; the app follows the system language there.
 
 ## Resumen en español
 
