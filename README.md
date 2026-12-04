@@ -167,57 +167,94 @@ tools/                  Model download, 16 KB check, showcase and demo recording
 | `feature/*`, `chore/*`, `docs/*` | One unit of work each | `develop` | PR with description and checks |
 | `hotfix/*` | Urgent fix from `main` | `main`, then `staging` and `develop` | PR + green CI |
 
-Real history of v0.1.0:
+Real history up to v0.2.0 (every merge is a pull request):
 
 ```mermaid
 gitGraph
    commit id: "Bootstrap Gradle build"
    branch staging
    branch develop
+   checkout develop
    branch chore/ci
    commit id: "CI, templates, contributing"
    checkout develop
    merge chore/ci
+   checkout develop
    branch feature/measurement-geometry
-   commit id: "Plane fit, min-area rect, fixtures"
+   commit id: "Plane fit, min-area rect"
    checkout develop
    merge feature/measurement-geometry
+   checkout develop
    branch feature/camera-pipeline
-   commit id: "CameraX/ARCore frames, YUV"
+   commit id: "CameraX/ARCore frames"
    checkout develop
    merge feature/camera-pipeline
+   checkout develop
    branch feature/litert-accelerators
-   commit id: "LiteRT NPU/GPU/CPU chain"
+   commit id: "LiteRT NPU/GPU/CPU"
    checkout develop
    merge feature/litert-accelerators
+   checkout develop
    branch feature/thermal-adaptive
    commit id: "Thermal governor, ADPF"
    checkout develop
    merge feature/thermal-adaptive
+   checkout develop
    branch feature/designsystem
-   commit id: "Design system, debug HUD"
+   commit id: "Design system, HUD"
    checkout develop
    merge feature/designsystem
+   checkout develop
    branch feature/history-export
    commit id: "History, ticket, CSV"
    checkout develop
    merge feature/history-export
+   checkout develop
    branch feature/depth-imu-fusion
-   commit id: "Depth + IMU measure pipeline"
+   commit id: "Depth + IMU pipeline"
    checkout develop
    merge feature/depth-imu-fusion
+   checkout develop
    branch feature/app-shell
    commit id: "App shell, demo, signing"
    checkout develop
    merge feature/app-shell
+   checkout develop
    branch docs/readme
    commit id: "README, ADRs, media"
    checkout develop
    merge docs/readme
+   checkout develop
+   branch fix/about-line-length
+   commit id: "Wrap About credit (ktlint)"
+   checkout develop
+   merge fix/about-line-length
    checkout staging
    merge develop
    checkout main
    merge staging tag: "v0.1.0"
+   branch hotfix/v0.1.1
+   commit id: "AA contrast for tertiary text"
+   checkout main
+   merge hotfix/v0.1.1 tag: "v0.1.1"
+   checkout staging
+   merge hotfix/v0.1.1
+   checkout develop
+   merge hotfix/v0.1.1
+   checkout develop
+   branch feature/theming
+   commit id: "Light, dark, system themes"
+   checkout develop
+   merge feature/theming
+   checkout develop
+   branch chore/release-0.2.0
+   commit id: "Changelog 0.2.0"
+   checkout develop
+   merge chore/release-0.2.0
+   checkout staging
+   merge develop
+   checkout main
+   merge staging tag: "v0.2.0"
 ```
 
 ## Quality
@@ -298,7 +335,7 @@ Checked against official pages on 2026-12-04.
 
 ## Roadmap
 
-- **v0.2.0:** light theme, dark theme and "follow system", with a settings screen.
+- ✅ **v0.1.0:** MVP. ✅ **v0.1.1:** contrast hotfix. ✅ **v0.2.0:** light, dark and system themes with a settings screen.
 - **v0.3.0:** accessibility, Spanish/English, shareable PDF ticket.
 - **Next:** accuracy table with ~30 real boxes; per-SoC table (Snapdragon NPU, Tensor, Dimensity, a budget phone); real-phone video; retrain the detector on our own box photos.
 - **Later:** "space mode" (does this box fit in a trunk or shelf gap?), tap-to-segment for non-box objects, ONNX Runtime + QNN on Snapdragon, per-SoC AOT models, Play release.
