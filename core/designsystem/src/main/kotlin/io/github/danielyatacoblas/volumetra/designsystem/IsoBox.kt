@@ -19,6 +19,7 @@ import kotlin.math.sin
 /**
  * Brand illustration: an isometric parcel with lime dimension lines (length, width, height).
  * [progress] 0..1 draws the dimension lines in, for onboarding and empty states.
+ * Decorative: it has no semantics, so accessibility services skip it.
  */
 @Composable
 fun IsoBoxIllustration(

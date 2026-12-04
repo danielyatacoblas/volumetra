@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.danielyatacoblas.volumetra.designsystem.GhostButton
@@ -64,7 +67,11 @@ fun TicketScreen(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(VSpace.l).testTag("ticket"),
         verticalArrangement = Arrangement.spacedBy(VSpace.l)
     ) {
-        Overline(stringResource(R.string.ticket_overline), color = VolumetraTheme.colors.accent)
+        Overline(
+            stringResource(R.string.ticket_overline),
+            color = VolumetraTheme.colors.accent,
+            modifier = Modifier.semantics { heading() }
+        )
         TicketCard(
             top = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -77,7 +84,8 @@ fun TicketScreen(
                         Text(
                             ticket.code,
                             style = NumberStyle.copy(fontSize = 20.sp),
-                            color = VolumetraTheme.colors.textPrimary
+                            color = VolumetraTheme.colors.textPrimary,
+                            modifier = Modifier.semantics { heading() }
                         )
                     }
                     StatusPill(
@@ -122,7 +130,7 @@ fun TicketScreen(
                 }
             },
             bottom = {
-                Overline(stringResource(R.string.ticket_volumetric_weight))
+                Overline(stringResource(R.string.ticket_volumetric_weight), Modifier.semantics { heading() })
                 Column(Modifier.padding(top = VSpace.s), verticalArrangement = Arrangement.spacedBy(VSpace.s)) {
                     ticket.volumetricByDivisor.forEach { (divisor, kg) ->
                         MetricRow(
@@ -149,7 +157,12 @@ fun TicketScreen(
                 }
             }
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(VSpace.s)) {
+        // Buttons wrap to a second line at large font sizes.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(VSpace.s),
+            verticalArrangement = Arrangement.spacedBy(VSpace.s)
+        ) {
             PrimaryButton(stringResource(R.string.ticket_share_csv), onShare, Modifier.weight(1f))
             GhostButton(stringResource(R.string.ticket_new_measurement), onNewMeasurement)
         }

@@ -32,6 +32,7 @@
     <string name="measure_governor_saver">Ahorro</string>
     <string name="measure_governor_critical">Crítico</string>
     <string name="measure_hud_status">%1$s · %2$s · %3$s fps</string>
+    <string name="measure_hud_open_debug">Mostrar detalles de rendimiento</string>
 
     <string name="measure_point_at_box">Apunta a una caja</string>
     <string name="measure_include_floor">Incluye un poco de suelo alrededor</string>

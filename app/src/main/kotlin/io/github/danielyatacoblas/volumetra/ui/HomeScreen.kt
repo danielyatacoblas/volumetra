@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -35,7 +36,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -44,6 +47,7 @@ import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.designsystem.GhostButton
 import io.github.danielyatacoblas.volumetra.designsystem.GlassPanel
 import io.github.danielyatacoblas.volumetra.designsystem.IsoBoxIllustration
+import io.github.danielyatacoblas.volumetra.designsystem.MinTouchTarget
 import io.github.danielyatacoblas.volumetra.designsystem.Overline
 import io.github.danielyatacoblas.volumetra.designsystem.PrimaryButton
 import io.github.danielyatacoblas.volumetra.designsystem.StatusPill
@@ -95,25 +99,22 @@ fun HomeScreen(
                 color = VolumetraTheme.colors.accent,
                 modifier = Modifier.weight(1f)
             )
-            Text(
-                stringResource(R.string.home_about),
-                style = MaterialTheme.typography.labelMedium,
-                color = VolumetraTheme.colors.textSecondary,
-                modifier = Modifier.clickable(onClick = onAbout).padding(VSpace.s)
-            )
+            TextLink(stringResource(R.string.home_about), onAbout)
             val settingsLabel = stringResource(R.string.home_settings)
             IconButton(
                 onClick = onSettings,
                 modifier = Modifier.testTag("open-settings").semantics { contentDescription = settingsLabel }
             ) { SettingsIcon(VolumetraTheme.colors.textSecondary) }
         }
+        // Decorative illustration (no semantics); its fixed height holds no text.
         Box(Modifier.fillMaxWidth().height(230.dp), contentAlignment = Alignment.Center) {
             IsoBoxIllustration(Modifier.size(240.dp))
         }
         Text(
             stringResource(R.string.home_title),
             style = MaterialTheme.typography.displayMedium,
-            color = VolumetraTheme.colors.textPrimary
+            color = VolumetraTheme.colors.textPrimary,
+            modifier = Modifier.semantics { heading() }
         )
         Text(
             stringResource(R.string.home_body),
@@ -147,12 +148,7 @@ fun HomeScreen(
             )
         }
         if (c != null && c.bestKind != FrameSourceKind.CAMERAX) {
-            Text(
-                stringResource(R.string.home_no_ar_card),
-                style = MaterialTheme.typography.labelMedium,
-                color = VolumetraTheme.colors.textSecondary,
-                modifier = Modifier.clickable { onMeasure(FrameSourceKind.CAMERAX) }.padding(VSpace.s)
-            )
+            TextLink(stringResource(R.string.home_no_ar_card), { onMeasure(FrameSourceKind.CAMERAX) })
         }
     }
 }
@@ -212,9 +208,24 @@ private fun DeviceCard(caps: DeviceCapabilities?, granted: Boolean, imuMode: Imu
     }
 }
 
+/** Small text action with a 48 dp touch target, announced as a button. */
+@Composable
+private fun TextLink(text: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .heightIn(min = MinTouchTarget)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = VSpace.s),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, style = MaterialTheme.typography.labelMedium, color = VolumetraTheme.colors.textSecondary)
+    }
+}
+
+/** "ARCore: Available" read as one item; the pill exposes the value as its state. */
 @Composable
 private fun CapabilityRow(label: String, value: String, ok: Boolean?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         Text(
             label,
             style = MaterialTheme.typography.bodyMedium,

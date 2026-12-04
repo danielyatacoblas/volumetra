@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.danielyatacoblas.volumetra.designsystem.GhostButton
@@ -73,7 +75,8 @@ fun HistoryScreen(
                 Text(
                     stringResource(R.string.history_title),
                     style = MaterialTheme.typography.headlineLarge,
-                    color = VolumetraTheme.colors.textPrimary
+                    color = VolumetraTheme.colors.textPrimary,
+                    modifier = Modifier.semantics { heading() }
                 )
                 if (records.isNotEmpty()) SummaryRow(HistorySummary.of(records, lastExportMs))
                 PrimaryButton(
@@ -136,9 +139,10 @@ private fun SummaryRow(summary: HistorySummary) {
 
 @Composable
 private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier) {
+    // One item per stat ("Parcels, 3"); the value may wrap at large font sizes instead of clipping.
+    Column(modifier.semantics(mergeDescendants = true) {}) {
         Overline(label)
-        Text(value, style = NumberStyle.copy(fontSize = 17.sp), color = VolumetraTheme.colors.textPrimary, maxLines = 1)
+        Text(value, style = NumberStyle.copy(fontSize = 17.sp), color = VolumetraTheme.colors.textPrimary)
     }
 }
 
@@ -153,7 +157,8 @@ private fun EmptyHistory(onLoadDemo: () -> Unit) {
         Text(
             stringResource(R.string.history_empty_title),
             style = MaterialTheme.typography.titleLarge,
-            color = VolumetraTheme.colors.textPrimary
+            color = VolumetraTheme.colors.textPrimary,
+            modifier = Modifier.semantics { heading() }
         )
         Text(
             stringResource(R.string.history_empty_body),

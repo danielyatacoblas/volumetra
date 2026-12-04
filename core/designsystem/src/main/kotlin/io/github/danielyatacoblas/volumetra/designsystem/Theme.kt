@@ -1,6 +1,8 @@
 package io.github.danielyatacoblas.volumetra.designsystem
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,12 +49,19 @@ object VolumetraTheme {
 
 /**
  * Volumetra theme with a dark and a light palette. A change of [darkTheme] animates every
- * token for [THEME_TRANSITION_MS] instead of cutting hard.
+ * token for [THEME_TRANSITION_MS] instead of cutting hard, unless [reducedMotion] is on: then
+ * the palette switches at once. [reducedMotion] is also provided as [LocalReducedMotion].
  */
 @Composable
-fun VolumetraTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val colors = animateColors(if (darkTheme) DarkColors else LightColors)
-    ProvideColors(colors, content)
+fun VolumetraTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    reducedMotion: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    CompositionLocalProvider(LocalReducedMotion provides reducedMotion) {
+        val colors = animateColors(if (darkTheme) DarkColors else LightColors)
+        ProvideColors(colors, content)
+    }
 }
 
 /**
@@ -100,8 +109,10 @@ private fun animateColors(target: VolumetraColors): VolumetraColors = VolumetraC
 )
 
 @Composable
-private fun animated(target: Color, label: String): Color =
-    animateColorAsState(target, tween(THEME_TRANSITION_MS), label = label).value
+private fun animated(target: Color, label: String): Color {
+    val spec: AnimationSpec<Color> = if (LocalReducedMotion.current) snap() else tween(THEME_TRANSITION_MS)
+    return animateColorAsState(target, spec, label = label).value
+}
 
 private fun VolumetraColors.toColorScheme(): ColorScheme {
     val base = if (isDark) darkColorScheme() else lightColorScheme()

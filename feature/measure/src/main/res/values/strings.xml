@@ -36,6 +36,7 @@
     <string name="measure_governor_saver">Saver</string>
     <string name="measure_governor_critical">Critical</string>
     <string name="measure_hud_status">%1$s · %2$s · %3$s fps</string>
+    <string name="measure_hud_open_debug">Show performance details</string>
 
     <!-- Result panel -->
     <string name="measure_point_at_box">Point at a box</string>
