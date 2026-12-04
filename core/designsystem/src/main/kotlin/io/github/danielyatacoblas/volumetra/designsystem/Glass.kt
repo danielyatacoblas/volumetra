@@ -30,9 +30,20 @@ fun GlassPanel(
     val shape: Shape = RoundedCornerShape(radius)
     Box(
         modifier
-            .background(if (strong) VColors.GlassStrong else VColors.Glass, shape)
-            .background(Brush.verticalGradient(listOf(VColors.GlassHighlight, VColors.Glass.copy(alpha = 0f))), shape)
-            .border(1.dp, Brush.verticalGradient(listOf(VColors.Line, VColors.Line.copy(alpha = 0.04f))), shape)
+            .background(if (strong) VolumetraTheme.colors.glassStrong else VolumetraTheme.colors.glass, shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(VolumetraTheme.colors.glassHighlight, VolumetraTheme.colors.glass.copy(alpha = 0f))
+                ),
+                shape
+            )
+            .border(
+                1.dp,
+                Brush.verticalGradient(
+                    listOf(VolumetraTheme.colors.line, VolumetraTheme.colors.line.copy(alpha = 0.04f))
+                ),
+                shape
+            )
             .padding(contentPadding),
         content = content
     )

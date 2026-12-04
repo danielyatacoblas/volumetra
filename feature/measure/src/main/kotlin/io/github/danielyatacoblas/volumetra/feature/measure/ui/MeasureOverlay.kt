@@ -21,8 +21,8 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
 import io.github.danielyatacoblas.volumetra.designsystem.DisplayFamily
-import io.github.danielyatacoblas.volumetra.designsystem.VColors
 import io.github.danielyatacoblas.volumetra.designsystem.VFormat
+import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.designsystem.animatedValue
 import io.github.danielyatacoblas.volumetra.feature.measure.OverlayGeometry
 import io.github.danielyatacoblas.volumetra.spatial.BoxDimensions
@@ -42,29 +42,30 @@ fun MeasureOverlay(
     modifier: Modifier = Modifier
 ) {
     val measurer = rememberTextMeasurer()
+    val colors = VolumetraTheme.colors
     val appear by animateFloatAsState(if (overlay != null) 1f else 0f, tween(400), label = "prism-alpha")
     // Static reticle: an infinite animation would keep Compose (and UI tests) from ever going idle.
     val pulse = 1f
     val l = animatedValue(dimensions?.lengthCm ?: 0.0)
     val w = animatedValue(dimensions?.widthCm ?: 0.0)
     val h = animatedValue(dimensions?.heightCm ?: 0.0)
-    val tagStyle = TextStyle(color = VColors.OnLime, fontSize = 13.sp, fontFamily = DisplayFamily)
+    val tagStyle = TextStyle(color = colors.onAccentFill, fontSize = 13.sp, fontFamily = DisplayFamily)
 
     Canvas(modifier.fillMaxSize()) {
-        if (showReticle) drawReticle(pulse)
+        if (showReticle) drawReticle(pulse, colors.accent)
         overlay?.detection?.let {
-            drawPolygon(it.map { p -> p.toOffset(size) }, VColors.TextSecondary.copy(alpha = 0.5f), dashed = true)
+            drawPolygon(it.map { p -> p.toOffset(size) }, colors.textSecondary.copy(alpha = 0.5f), dashed = true)
         }
         if (overlay != null && appear > 0f) {
             val bottom = overlay.bottom.map { it.toOffset(size) }
             val top = overlay.top.map { it.toOffset(size) }
-            val lime = VColors.Lime.copy(alpha = appear)
-            drawPath(polygon(top), VColors.Lime.copy(alpha = 0.10f * appear))
+            val lime = colors.accent.copy(alpha = appear)
+            drawPath(polygon(top), colors.accent.copy(alpha = 0.10f * appear))
             drawPolygon(bottom, lime.copy(alpha = 0.55f * appear), dashed = true)
             drawPolygon(top, lime)
             bottom.zip(top).forEach { (b, t) -> drawLine(lime, b, t, strokeWidth = 4f) }
             (bottom + top).forEach { p ->
-                drawCircle(VColors.Graphite.copy(alpha = appear), radius = 9f, center = p)
+                drawCircle(colors.background.copy(alpha = appear), radius = 9f, center = p)
                 drawCircle(lime, radius = 6f, center = p)
             }
             if (dimensions != null) {
@@ -74,18 +75,25 @@ fun MeasureOverlay(
                     (1 to 2) to
                         (0 to 1)
                 }
-                drawTag(measurer, tagStyle, "L ${VFormat.cm(l)}", mid(top, lengthEdge), appear)
-                drawTag(measurer, tagStyle, "A ${VFormat.cm(w)}", mid(top, widthEdge), appear)
+                drawTag(measurer, tagStyle, colors.accentFill, "L ${VFormat.cm(l)}", mid(top, lengthEdge), appear)
+                drawTag(measurer, tagStyle, colors.accentFill, "A ${VFormat.cm(w)}", mid(top, widthEdge), appear)
                 // Height on the vertical edge closest to the viewer (lowest on screen).
                 val front = bottom.indices.maxBy { bottom[it].y }
-                drawTag(measurer, tagStyle, "H ${VFormat.cm(h)}", (bottom[front] + top[front]) / 2f, appear)
+                drawTag(
+                    measurer,
+                    tagStyle,
+                    colors.accentFill,
+                    "H ${VFormat.cm(h)}",
+                    (bottom[front] + top[front]) / 2f,
+                    appear
+                )
             }
         }
         taps.forEachIndexed { i, p ->
             val o = p.toOffset(size)
-            drawCircle(VColors.Lime, radius = 16f, center = o, style = Stroke(4f))
-            drawCircle(VColors.Lime, radius = 5f, center = o)
-            if (i > 0) drawLine(VColors.Lime, taps[i - 1].toOffset(size), o, 3f)
+            drawCircle(colors.accent, radius = 16f, center = o, style = Stroke(4f))
+            drawCircle(colors.accent, radius = 5f, center = o)
+            if (i > 0) drawLine(colors.accent, taps[i - 1].toOffset(size), o, 3f)
         }
     }
 }
@@ -109,17 +117,24 @@ private fun DrawScope.drawPolygon(points: List<Offset>, color: Color, dashed: Bo
     }
 }
 
-private fun DrawScope.drawTag(measurer: TextMeasurer, style: TextStyle, text: String, at: Offset, alpha: Float) {
+private fun DrawScope.drawTag(
+    measurer: TextMeasurer,
+    style: TextStyle,
+    fill: Color,
+    text: String,
+    at: Offset,
+    alpha: Float
+) {
     val layout = measurer.measure(text, style)
     val padX = 14f
     val padY = 8f
     val tagSize = Size(layout.size.width + padX * 2, layout.size.height + padY * 2)
     val topLeft = at - Offset(tagSize.width / 2, tagSize.height / 2)
-    drawRoundRect(VColors.Lime.copy(alpha = alpha), topLeft, tagSize, CornerRadius(tagSize.height / 2))
+    drawRoundRect(fill.copy(alpha = alpha), topLeft, tagSize, CornerRadius(tagSize.height / 2))
     drawText(layout, topLeft = topLeft + Offset(padX, padY), alpha = alpha)
 }
 
-private fun DrawScope.drawReticle(scale: Float) {
+private fun DrawScope.drawReticle(scale: Float, accent: Color) {
     val c = Offset(size.width / 2, size.height / 2)
     val r = size.minDimension * 0.07f * scale
     val arm = r * 0.45f
@@ -130,5 +145,5 @@ private fun DrawScope.drawReticle(scale: Float) {
         drawLine(color, corner, corner - Offset(sx * arm, 0f), 4f)
         drawLine(color, corner, corner - Offset(0f, sy * arm), 4f)
     }
-    drawCircle(VColors.Lime, radius = 5f, center = c)
+    drawCircle(accent, radius = 5f, center = c)
 }

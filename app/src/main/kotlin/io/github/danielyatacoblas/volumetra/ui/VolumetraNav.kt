@@ -19,10 +19,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.danielyatacoblas.volumetra.VolumetraApp
 import io.github.danielyatacoblas.volumetra.demo.DemoSeeder
-import io.github.danielyatacoblas.volumetra.designsystem.VColors
+import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.feature.history.data.CsvExporter
 import io.github.danielyatacoblas.volumetra.feature.history.data.TicketData
 import io.github.danielyatacoblas.volumetra.feature.history.ui.HistoryScreen
@@ -30,9 +31,9 @@ import io.github.danielyatacoblas.volumetra.feature.history.ui.TicketScreen
 import io.github.danielyatacoblas.volumetra.frames.FrameSourceKind
 import kotlinx.coroutines.launch
 
-/** Onboarding → home → measure (per mode) → ticket · history · about. */
+/** Onboarding → home → measure (per mode) → ticket · history · about · settings. */
 @Composable
-fun VolumetraNav(startRoute: String? = null) {
+fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> Unit = {}) {
     val nav = rememberNavController()
     val context = LocalContext.current
     val container = (context.applicationContext as VolumetraApp).container
@@ -41,6 +42,10 @@ fun VolumetraNav(startRoute: String? = null) {
     val records by store.records.collectAsState()
     val scope = rememberCoroutineScope()
     var lastExport by remember { mutableLongStateOf(prefs.lastExportMs) }
+    val themeMode by prefs.themeMode.collectAsState()
+    val backStackEntry by nav.currentBackStackEntryAsState()
+    val onCamera = backStackEntry?.destination?.route?.startsWith("measure/") == true
+    LaunchedEffect(onCamera) { onCameraRouteChange(onCamera) }
     LaunchedEffect(Unit) { store.load() }
 
     fun exportCsv(fileName: String, csv: String) {
@@ -69,7 +74,7 @@ fun VolumetraNav(startRoute: String? = null) {
     }
     // "demo" start route (screenshots, store listing): seed sample history and open the demo.
     LaunchedEffect(startRoute) { if (startRoute == DEMO_ROUTE) openDemo(nav) }
-    Box(Modifier.fillMaxSize().background(VColors.Graphite)) {
+    Box(Modifier.fillMaxSize().background(VolumetraTheme.colors.background)) {
         NavHost(
             nav,
             startDestination = start,
@@ -87,7 +92,8 @@ fun VolumetraNav(startRoute: String? = null) {
                     onMeasure = { kind -> nav.navigate("measure/${kind.name}") },
                     onDemo = { openDemo(nav) },
                     onHistory = { nav.navigate("history") },
-                    onAbout = { nav.navigate("about") }
+                    onAbout = { nav.navigate("about") },
+                    onSettings = { nav.navigate("settings") }
                 )
             }
             composable("measure/{kind}") { entry ->
@@ -124,6 +130,13 @@ fun VolumetraNav(startRoute: String? = null) {
                 }
             }
             composable("about") { AboutScreen() }
+            composable("settings") {
+                SettingsScreen(
+                    themeMode = themeMode,
+                    onThemeModeChange = prefs::setThemeMode,
+                    onBack = { if (!nav.popBackStack()) nav.navigate("home") }
+                )
+            }
         }
     }
 }

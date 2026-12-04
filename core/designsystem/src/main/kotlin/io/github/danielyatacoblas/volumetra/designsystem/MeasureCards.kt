@@ -43,33 +43,37 @@ fun VolumeChip(
             Text(
                 VFormat.dims(l, w, h),
                 style = NumberStyle.copy(fontSize = 30.sp, lineHeight = 32.sp),
-                color = VColors.TextPrimary
+                color = VolumetraTheme.colors.textPrimary
             )
             Text(
                 " cm",
                 style = MaterialTheme.typography.titleMedium,
-                color = VColors.TextSecondary,
+                color = VolumetraTheme.colors.textSecondary,
                 modifier = Modifier.padding(bottom = VSpace.xxs)
             )
         }
         Row(
             Modifier.background(
-                VColors.Lime,
+                VolumetraTheme.colors.accentFill,
                 RoundedCornerShape(VRadius.m)
             ).padding(horizontal = VSpace.l, vertical = VSpace.m),
             horizontalArrangement = Arrangement.spacedBy(VSpace.xl)
         ) {
             Column {
-                Overline("Volumen", color = VColors.OnLime.copy(alpha = 0.7f))
-                Text(VFormat.volume(volumeCm3), style = NumberStyle.copy(fontSize = 22.sp), color = VColors.OnLime)
+                Overline("Volumen", color = VolumetraTheme.colors.onAccentFill.copy(alpha = 0.7f))
+                Text(
+                    VFormat.volume(volumeCm3),
+                    style = NumberStyle.copy(fontSize = 22.sp),
+                    color = VolumetraTheme.colors.onAccentFill
+                )
             }
             if (volumetricKg != null) {
                 Column {
-                    Overline("Peso volumétrico", color = VColors.OnLime.copy(alpha = 0.7f))
+                    Overline("Peso volumétrico", color = VolumetraTheme.colors.onAccentFill.copy(alpha = 0.7f))
                     Text(
                         VFormat.kg(animatedValue(volumetricKg)),
                         style = NumberStyle.copy(fontSize = 22.sp),
-                        color = VColors.OnLime
+                        color = VolumetraTheme.colors.onAccentFill
                     )
                 }
             }
@@ -84,13 +88,13 @@ fun MetricRow(label: String, value: String, modifier: Modifier = Modifier, empha
         Text(
             label,
             style = MaterialTheme.typography.bodyMedium,
-            color = VColors.TextSecondary,
+            color = VolumetraTheme.colors.textSecondary,
             modifier = Modifier.weight(1f)
         )
         Text(
             value,
             style = if (emphasize) NumberStyle.copy(fontSize = 18.sp) else NumberStyle.copy(fontSize = 15.sp),
-            color = if (emphasize) VColors.Lime else VColors.TextPrimary
+            color = if (emphasize) VolumetraTheme.colors.accent else VolumetraTheme.colors.textPrimary
         )
     }
 }
