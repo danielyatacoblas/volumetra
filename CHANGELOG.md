@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
+Light and dark themes.
+
 ### Added
 - Light theme next to the dark one: warm off-white background, white surfaces, graphite text. The lime brand color is split into `accent` (text and icons; dark olive-lime on light) and `accentFill` (lime fill on both themes).
 - Settings screen (reachable from Home) with a System / Light / Dark theme mode, persisted and applied immediately; status and navigation bar icons follow the theme.
@@ -34,6 +38,7 @@ First public MVP.
 - Macrobenchmark module, 16 KB page check, build-time guard against the `INTERNET` permission.
 - CI: ktlint, Android lint, unit tests and assembleDebug on every PR.
 
-[Unreleased]: https://github.com/danielyatacoblas/volumetra/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/danielyatacoblas/volumetra/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/danielyatacoblas/volumetra/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/danielyatacoblas/volumetra/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/danielyatacoblas/volumetra/releases/tag/v0.1.0
