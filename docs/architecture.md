@@ -93,3 +93,4 @@ Checks before merging: `./gradlew ciCheck` (ktlint, Android lint, unit tests, as
 - [ADR 0003 — Thermal-adaptive pipeline](adr/0003-thermal-adaptive-pipeline.md)
 - [ADR 0004 — Model and license policy](adr/0004-model-and-license.md)
 - [ADR 0005 — 16 KB pages, arm64, no network](adr/0005-16kb-pages-and-privacy.md)
+- [ADR 0006 — Dark camera surface](adr/0006-dark-camera-surface.md)

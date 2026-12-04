@@ -27,7 +27,8 @@ fun IsoBoxIllustration(
     crossedTape: Boolean = false
 ) {
     val measurer = rememberTextMeasurer()
-    val labelStyle = TextStyle(color = VColors.Lime, fontSize = 13.sp, fontFamily = DisplayFamily)
+    val colors = VolumetraTheme.colors
+    val labelStyle = TextStyle(color = colors.accent, fontSize = 13.sp, fontFamily = DisplayFamily)
     Canvas(modifier) {
         val u = size.minDimension / 10f
         val c = Offset(size.width / 2, size.height / 2 + u * 0.6f)
@@ -44,7 +45,7 @@ fun IsoBoxIllustration(
         val left = listOf(p(0f, 0f, w), p(l, 0f, w), p(l, h, w), p(0f, h, w))
         fill(left, Color(0xFF8E6B41))
         fill(right, Color(0xFFA8804F))
-        fill(top, VColors.Kraft)
+        fill(top, colors.kraft)
         // Packing tape along the top.
         val tape = listOf(p(l * 0.44f, h, 0f), p(l * 0.56f, h, 0f), p(l * 0.56f, h, w), p(l * 0.44f, h, w))
         fill(tape, Color(0xFFE3CFA3))
@@ -59,17 +60,17 @@ fun IsoBoxIllustration(
             val local = ((progress * parts.size) - i).coerceIn(0f, 1f)
             if (local <= 0f) return@forEachIndexed
             val end = seg[0] + (seg[1] - seg[0]) * local
-            drawLine(VColors.Lime, seg[0], end, strokeWidth = u * 0.08f)
-            drawCircle(VColors.Lime, radius = u * 0.11f, center = seg[0])
+            drawLine(colors.accent, seg[0], end, strokeWidth = u * 0.08f)
+            drawCircle(colors.accent, radius = u * 0.11f, center = seg[0])
             if (local >= 1f) {
-                drawCircle(VColors.Lime, radius = u * 0.11f, center = seg[1])
+                drawCircle(colors.accent, radius = u * 0.11f, center = seg[1])
                 if (showLabels) {
                     val mid = (seg[0] + seg[1]) / 2f
                     val layout = measurer.measure(label, labelStyle)
                     val pad = u * 0.18f
                     val tl = mid - Offset(layout.size.width / 2f + pad, layout.size.height / 2f + pad)
                     drawRoundRect(
-                        VColors.Graphite,
+                        colors.background,
                         topLeft = tl,
                         size = androidx.compose.ui.geometry.Size(
                             layout.size.width + pad * 2,
@@ -84,19 +85,19 @@ fun IsoBoxIllustration(
         if (crossedTape) {
             val a = c + Offset(-u * 4f, -u * 3.5f)
             val b = c + Offset(u * 4f, u * 3.2f)
-            drawLine(VColors.Amber, a, b, strokeWidth = u * 0.5f)
+            drawLine(colors.amber, a, b, strokeWidth = u * 0.5f)
             var t = 0f
             while (t < 1f) {
                 val m = a + (b - a) * t
-                drawLine(VColors.Graphite, m, m + Offset(u * 0.15f, -u * 0.18f), strokeWidth = u * 0.05f)
+                drawLine(colors.background, m, m + Offset(u * 0.15f, -u * 0.18f), strokeWidth = u * 0.05f)
                 t += 0.06f
             }
             // "Error" badge: manual measuring is where billing mistakes come from.
             val badge = c + Offset(u * 2.9f, -u * 3.1f)
-            drawCircle(VColors.Red, radius = u * 0.85f, center = badge)
+            drawCircle(colors.red, radius = u * 0.85f, center = badge)
             val k = u * 0.35f
-            drawLine(VColors.Graphite, badge + Offset(-k, -k), badge + Offset(k, k), strokeWidth = u * 0.18f)
-            drawLine(VColors.Graphite, badge + Offset(k, -k), badge + Offset(-k, k), strokeWidth = u * 0.18f)
+            drawLine(colors.background, badge + Offset(-k, -k), badge + Offset(k, k), strokeWidth = u * 0.18f)
+            drawLine(colors.background, badge + Offset(k, -k), badge + Offset(-k, k), strokeWidth = u * 0.18f)
         }
     }
 }

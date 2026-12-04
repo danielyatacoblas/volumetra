@@ -3,12 +3,13 @@ package io.github.danielyatacoblas.volumetra.designsystem
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /** Small rounded status label. */
@@ -40,14 +42,14 @@ fun StatusPill(text: String, color: Color, modifier: Modifier = Modifier) {
 fun HudChip(text: String, dot: Color, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .background(VColors.Glass, RoundedCornerShape(VRadius.chip))
-            .border(1.dp, VColors.Line, RoundedCornerShape(VRadius.chip))
+            .background(VolumetraTheme.colors.glass, RoundedCornerShape(VRadius.chip))
+            .border(1.dp, VolumetraTheme.colors.line, RoundedCornerShape(VRadius.chip))
             .padding(horizontal = VSpace.m, vertical = VSpace.s - 1.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(VSpace.s)
     ) {
         Box(Modifier.size(7.dp).background(dot, CircleShape))
-        Text(text, color = VColors.TextPrimary, style = MaterialTheme.typography.labelMedium)
+        Text(text, color = VolumetraTheme.colors.textPrimary, style = MaterialTheme.typography.labelMedium)
     }
 }
 
@@ -62,21 +64,28 @@ fun <T> SegmentedChips(
 ) {
     Row(
         modifier
-            .background(VColors.Graphite3, RoundedCornerShape(VRadius.chip))
+            .background(VolumetraTheme.colors.surfaceVariant, RoundedCornerShape(VRadius.chip))
+            .selectableGroup()
             .padding(VSpace.xxs + 1.dp),
         horizontalArrangement = Arrangement.spacedBy(VSpace.xxs)
     ) {
         options.forEach { option ->
             val isSelected = option == selected
-            val bg by animateColorAsState(if (isSelected) VColors.Lime else Color.Transparent, label = "seg-bg")
-            val fg by animateColorAsState(if (isSelected) VColors.OnLime else VColors.TextSecondary, label = "seg-fg")
+            val bg by animateColorAsState(
+                if (isSelected) VolumetraTheme.colors.accentFill else Color.Transparent,
+                label = "seg-bg"
+            )
+            val fg by animateColorAsState(
+                if (isSelected) VolumetraTheme.colors.onAccentFill else VolumetraTheme.colors.textSecondary,
+                label = "seg-fg"
+            )
             Text(
                 label(option),
                 color = fg,
                 style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier
                     .background(bg, RoundedCornerShape(VRadius.chip))
-                    .clickable { onSelect(option) }
+                    .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(option) }
                     .padding(horizontal = VSpace.m, vertical = VSpace.xs + 2.dp)
             )
         }
@@ -85,6 +94,6 @@ fun <T> SegmentedChips(
 
 /** Small overline label ("VOLUMEN", "PESO VOL."). */
 @Composable
-fun Overline(text: String, modifier: Modifier = Modifier, color: Color = VColors.TextSecondary) {
+fun Overline(text: String, modifier: Modifier = Modifier, color: Color = VolumetraTheme.colors.textSecondary) {
     Text(text.uppercase(), color = color, style = MaterialTheme.typography.labelSmall, modifier = modifier)
 }

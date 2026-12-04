@@ -34,8 +34,8 @@ import androidx.compose.ui.unit.dp
 import io.github.danielyatacoblas.volumetra.designsystem.IsoBoxIllustration
 import io.github.danielyatacoblas.volumetra.designsystem.Overline
 import io.github.danielyatacoblas.volumetra.designsystem.PrimaryButton
-import io.github.danielyatacoblas.volumetra.designsystem.VColors
 import io.github.danielyatacoblas.volumetra.designsystem.VSpace
+import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import kotlinx.coroutines.launch
 
 private data class Page(val overline: String, val title: String, val body: String, val tape: Boolean)
@@ -69,7 +69,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(VColors.Graphite2, VColors.Graphite)))
+            .background(Brush.verticalGradient(listOf(VolumetraTheme.colors.surface, VolumetraTheme.colors.background)))
             .safeDrawingPadding()
             .padding(VSpace.xl)
             .testTag("onboarding")
@@ -78,10 +78,10 @@ fun OnboardingScreen(onDone: () -> Unit) {
             Text(
                 "VOLUMETRA",
                 style = MaterialTheme.typography.labelSmall,
-                color = VColors.Lime,
+                color = VolumetraTheme.colors.accent,
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = onDone) { Text("Saltar", color = VColors.TextSecondary) }
+            TextButton(onClick = onDone) { Text("Saltar", color = VolumetraTheme.colors.textSecondary) }
         }
         HorizontalPager(pager, Modifier.weight(1f)) { index ->
             val page = Pages[index]
@@ -101,17 +101,17 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(VSpace.xl))
-                Overline(page.overline, color = VColors.Lime)
+                Overline(page.overline, color = VolumetraTheme.colors.accent)
                 Text(
                     page.title,
                     style = MaterialTheme.typography.displayMedium,
-                    color = VColors.TextPrimary,
+                    color = VolumetraTheme.colors.textPrimary,
                     modifier = Modifier.padding(top = VSpace.s)
                 )
                 Text(
                     page.body,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = VColors.TextSecondary,
+                    color = VolumetraTheme.colors.textSecondary,
                     modifier = Modifier.padding(top = VSpace.m)
                 )
             }
@@ -125,7 +125,10 @@ fun OnboardingScreen(onDone: () -> Unit) {
                             .animateContentSize()
                             .height(6.dp)
                             .width(if (active) 28.dp else 6.dp)
-                            .background(if (active) VColors.Lime else VColors.Graphite3, RoundedCornerShape(3.dp))
+                            .background(
+                                if (active) VolumetraTheme.colors.accent else VolumetraTheme.colors.surfaceVariant,
+                                RoundedCornerShape(3.dp)
+                            )
                     )
                 }
             }

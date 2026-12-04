@@ -43,10 +43,11 @@ import io.github.danielyatacoblas.volumetra.designsystem.IsoBoxIllustration
 import io.github.danielyatacoblas.volumetra.designsystem.PrimaryButton
 import io.github.danielyatacoblas.volumetra.designsystem.SegmentedChips
 import io.github.danielyatacoblas.volumetra.designsystem.StatusPill
-import io.github.danielyatacoblas.volumetra.designsystem.VColors
 import io.github.danielyatacoblas.volumetra.designsystem.VFormat
 import io.github.danielyatacoblas.volumetra.designsystem.VSpace
 import io.github.danielyatacoblas.volumetra.designsystem.VolumeChip
+import io.github.danielyatacoblas.volumetra.designsystem.VolumetraDarkSurface
+import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.feature.debugoverlay.DebugOverlay
 import io.github.danielyatacoblas.volumetra.feature.measure.Guidance
 import io.github.danielyatacoblas.volumetra.feature.measure.ManualCornerSolver
@@ -82,6 +83,17 @@ private val DIVISORS = listOf(4000, 5000, 6000)
  */
 @Composable
 fun MeasureScreen(
+    state: MeasureUiState,
+    forcedAccelerator: Accelerator?,
+    actions: MeasureActions,
+    preview: @Composable () -> Unit
+) {
+    // The camera view always uses the dark palette, whatever theme the user picked (ADR 0006).
+    VolumetraDarkSurface { MeasureScreenContent(state, forcedAccelerator, actions, preview) }
+}
+
+@Composable
+private fun MeasureScreenContent(
     state: MeasureUiState,
     forcedAccelerator: Accelerator?,
     actions: MeasureActions,
@@ -131,7 +143,7 @@ fun MeasureScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(VColors.Graphite)) {
+    Box(Modifier.fillMaxSize().background(VolumetraTheme.colors.background)) {
         preview()
         // Readability scrims at top and bottom of the camera feed.
         Box(
@@ -201,13 +213,13 @@ fun MeasureScreen(
 @Composable
 private fun ColumnScope.Hud(state: MeasureUiState, onToggleDebug: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        HudChip(modeLabel(state.kind), dot = VColors.Lime, modifier = Modifier.testTag("mode-chip"))
+        HudChip(modeLabel(state.kind), dot = VolumetraTheme.colors.accent, modifier = Modifier.testTag("mode-chip"))
         Spacer(Modifier.weight(1f))
         val mode = state.governor?.mode ?: GovernorMode.NORMAL
         val (label, color) = when (mode) {
-            GovernorMode.NORMAL -> "Normal" to VColors.Lime
-            GovernorMode.SAVER -> "Ahorro" to VColors.Amber
-            GovernorMode.CRITICAL -> "Crítico" to VColors.Red
+            GovernorMode.NORMAL -> "Normal" to VolumetraTheme.colors.accent
+            GovernorMode.SAVER -> "Ahorro" to VolumetraTheme.colors.amber
+            GovernorMode.CRITICAL -> "Crítico" to VolumetraTheme.colors.red
         }
         val acc = state.perf.accelerator ?: "—"
         val fps = String.format(Locale.ROOT, "%.0f fps", state.perf.fps)
@@ -222,7 +234,7 @@ private fun ColumnScope.Hud(state: MeasureUiState, onToggleDebug: () -> Unit) {
         Text(
             "Bajó: " + reductions.joinToString(" · "),
             style = MaterialTheme.typography.labelSmall,
-            color = VColors.Amber,
+            color = VolumetraTheme.colors.amber,
             modifier = Modifier.padding(top = VSpace.xs).align(Alignment.End)
         )
     }
@@ -240,10 +252,10 @@ private fun ResultPanel(
     GlassPanel(Modifier.fillMaxWidth().testTag("result-card"), strong = true) {
         Column(verticalArrangement = Arrangement.spacedBy(VSpace.m)) {
             val (text, color) = when {
-                prompt != null -> prompt to VColors.Lime
-                state.guidance == Guidance.READY -> state.guidance.message to VColors.Lime
-                state.guidance == Guidance.THERMAL_PAUSE -> state.guidance.message to VColors.Red
-                else -> state.guidance.message to VColors.Amber
+                prompt != null -> prompt to VolumetraTheme.colors.accent
+                state.guidance == Guidance.READY -> state.guidance.message to VolumetraTheme.colors.accent
+                state.guidance == Guidance.THERMAL_PAUSE -> state.guidance.message to VolumetraTheme.colors.red
+                else -> state.guidance.message to VolumetraTheme.colors.amber
             }
             StatusPill(text, color, Modifier.testTag("guidance"))
             val d = state.dimensions
@@ -260,12 +272,12 @@ private fun ResultPanel(
                             Text(
                                 "Apunta a una caja",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = VColors.TextPrimary
+                                color = VolumetraTheme.colors.textPrimary
                             )
                             Text(
                                 "Incluye un poco de suelo alrededor",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = VColors.TextSecondary
+                                color = VolumetraTheme.colors.textSecondary
                             )
                         }
                     }
@@ -279,7 +291,11 @@ private fun ResultPanel(
                 } else {
                     ""
                 }
-                Text(confidence, style = MaterialTheme.typography.labelSmall, color = VColors.TextSecondary)
+                Text(
+                    confidence,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = VolumetraTheme.colors.textSecondary
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(VSpace.s)) {
                 PrimaryButton("Guardar", actions::onSave, Modifier.weight(1f), enabled = state.dimensions != null)

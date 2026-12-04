@@ -21,10 +21,10 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
         enabled = enabled,
         modifier = modifier.heightIn(min = ButtonHeight),
         colors = ButtonDefaults.buttonColors(
-            containerColor = VColors.Lime,
-            contentColor = VColors.OnLime,
-            disabledContainerColor = VColors.Graphite3,
-            disabledContentColor = VColors.TextTertiary
+            containerColor = VolumetraTheme.colors.accentFill,
+            contentColor = VolumetraTheme.colors.onAccentFill,
+            disabledContainerColor = VolumetraTheme.colors.surfaceVariant,
+            disabledContentColor = VolumetraTheme.colors.textTertiary
         ),
         contentPadding = PaddingValues(horizontal = VSpace.xl)
     ) { Text(text, style = androidx.compose.material3.MaterialTheme.typography.labelLarge) }
@@ -37,8 +37,8 @@ fun GhostButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = ButtonHeight),
-        border = BorderStroke(1.dp, VColors.Line),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = VColors.TextPrimary),
+        border = BorderStroke(1.dp, VolumetraTheme.colors.line),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = VolumetraTheme.colors.textPrimary),
         contentPadding = PaddingValues(horizontal = VSpace.l)
     ) { Text(text, style = androidx.compose.material3.MaterialTheme.typography.labelLarge) }
 }
