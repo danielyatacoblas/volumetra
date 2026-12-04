@@ -67,6 +67,9 @@ Everything runs on the phone. The build fails if any merged manifest asks for th
 - **Debug overlay:** FPS, dropped frames, p50/p95 per stage, accelerator chain, thermal headroom, forced accelerator, session CSV (`feature/debug-overlay`).
 - **History and ticket:** parcels with photo and export status, totals, receipt-style ticket, CSV export (`feature/history`).
 - **Light, dark or system theme:** settings screen, animated transition, AA-tested tokens (`core/designsystem`).
+- **English and Spanish:** every string in resources, numbers and dates in the UI locale, and a per-app language choice in Settings (Android 13+).
+- **Accessibility:** TalkBack labels, one spoken readout per measurement with a live announcement when it is stable, headings, 48 dp touch targets, large-font layouts and reduced motion ([docs/accessibility.md](docs/accessibility.md)).
+- **PDF ticket:** share a one-page, receipt-sized PDF of the ticket with photo, dimensions and volumetric weight per divisor (`PdfDocument`, no extra library or permission).
 - **Demo mode:** a ray-traced parcel with noisy synthetic depth runs through the same pipeline, on any phone (`testing/fixtures`).
 
 ## Light and dark themes

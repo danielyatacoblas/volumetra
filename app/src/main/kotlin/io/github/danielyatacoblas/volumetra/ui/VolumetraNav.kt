@@ -26,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.danielyatacoblas.volumetra.AppLocales
+import io.github.danielyatacoblas.volumetra.BuildConfig
 import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.VolumetraApp
 import io.github.danielyatacoblas.volumetra.demo.DemoSeeder
@@ -33,10 +34,13 @@ import io.github.danielyatacoblas.volumetra.designsystem.LocalReducedMotion
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.feature.history.data.CsvExporter
 import io.github.danielyatacoblas.volumetra.feature.history.data.TicketData
+import io.github.danielyatacoblas.volumetra.feature.history.pdf.TicketPdf
 import io.github.danielyatacoblas.volumetra.feature.history.ui.HistoryScreen
 import io.github.danielyatacoblas.volumetra.feature.history.ui.TicketScreen
 import io.github.danielyatacoblas.volumetra.frames.FrameSourceKind
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Onboarding → home → measure (per mode) → ticket · history · about · settings. */
 @Composable
@@ -135,6 +139,19 @@ fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> U
                             exported = record.timestampMs <= lastExport,
                             onShare = {
                                 exportCsv("volumetra-${record.id.take(8)}.csv", CsvExporter.export(listOf(record)))
+                            },
+                            onSharePdf = {
+                                scope.launch {
+                                    val pdf = withContext(Dispatchers.IO) {
+                                        TicketPdf.write(
+                                            context,
+                                            TicketData.of(record),
+                                            BuildConfig.VERSION_NAME,
+                                            container.exportsDir
+                                        )
+                                    }
+                                    Exports.shareFile(context, pdf, "application/pdf")
+                                }
                             },
                             onNewMeasurement = { nav.popBackStack() }
                         )

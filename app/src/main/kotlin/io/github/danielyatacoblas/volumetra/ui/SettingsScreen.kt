@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import io.github.danielyatacoblas.volumetra.AppLanguage
 import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.designsystem.GlassPanel
+import io.github.danielyatacoblas.volumetra.designsystem.MinTouchTarget
 import io.github.danielyatacoblas.volumetra.designsystem.Overline
 import io.github.danielyatacoblas.volumetra.designsystem.SegmentedChips
 import io.github.danielyatacoblas.volumetra.designsystem.ThemeMode
@@ -60,7 +61,11 @@ fun SettingsScreen(
         val backLabel = stringResource(R.string.settings_back)
         IconButton(
             onClick = onBack,
-            modifier = Modifier.testTag("settings-back").semantics { contentDescription = backLabel }
+            // Material icon buttons are 40 dp; force the full 48 dp target.
+            modifier = Modifier
+                .size(MinTouchTarget)
+                .testTag("settings-back")
+                .semantics { contentDescription = backLabel }
         ) { BackIcon(colors.textPrimary) }
         Overline(stringResource(R.string.settings_title), color = colors.accent)
         Text(

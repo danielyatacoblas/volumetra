@@ -39,4 +39,11 @@
     <string name="ticket_measured_on_device_thermal">Measured on the phone · accelerator %1$s · thermal %2$s</string>
     <string name="ticket_share_csv">Share CSV</string>
     <string name="ticket_new_measurement">New measurement</string>
+    <string name="ticket_share_pdf">Share PDF</string>
+
+    <!-- PDF ticket -->
+    <string name="pdf_date">Date</string>
+    <string name="pdf_mode">Mode</string>
+    <string name="pdf_footer">Measured on-device · Volumetra %1$s</string>
+    <string name="pdf_file_name" translatable="false">volumetra-%1$s.pdf</string>
 </resources>

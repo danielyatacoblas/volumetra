@@ -35,4 +35,9 @@
     <string name="ticket_measured_on_device_thermal">Medido en el teléfono · acelerador %1$s · térmica %2$s</string>
     <string name="ticket_share_csv">Compartir CSV</string>
     <string name="ticket_new_measurement">Nueva medición</string>
+    <string name="ticket_share_pdf">Compartir PDF</string>
+
+    <string name="pdf_date">Fecha</string>
+    <string name="pdf_mode">Modo</string>
+    <string name="pdf_footer">Medido en el dispositivo · Volumetra %1$s</string>
 </resources>

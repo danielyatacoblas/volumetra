@@ -58,7 +58,9 @@ class AccessibilityTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun text(@StringRes id: Int, vararg args: Any): String = compose.activity.getString(id, *args)
+    /** Without arguments the raw string is returned, so templates keep their placeholders. */
+    private fun text(@StringRes id: Int, vararg args: Any): String =
+        if (args.isEmpty()) compose.activity.getString(id) else compose.activity.getString(id, *args)
 
     private val locale: Locale get() = compose.activity.resources.configuration.locales[0]
 
@@ -143,11 +145,14 @@ class AccessibilityTest {
     @Test
     fun ticketRowsAreMergedAndStatusIsAState() {
         val record = MeasurementRecord("a11y-0001", 1L, 40.0, 30.2, 20.1, 4.86, 5000, MeasureMode.DEMO)
-        compose.setContent { VolumetraTheme { TicketScreen(TicketData.of(record), false, {}, {}) } }
+        compose.setContent { VolumetraTheme { TicketScreen(TicketData.of(record), false, {}, {}, {}) } }
         compose.onNode(hasStateDescription(text(HistoryR.string.history_status_pending))).assertExists()
         val length = text(HistoryR.string.ticket_length)
         val value = text(HistoryR.string.history_value_cm, VFormat.cm(40.0, locale))
         compose.onNode(hasText(length) and hasText(value)).assertExists()
+        compose.onNodeWithTag("share-pdf")
+            .assertHasClickAction()
+            .assertHeightIsAtLeast(MinTouchTarget)
     }
 
     private object NoActions : MeasureActions {
