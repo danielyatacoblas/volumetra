@@ -18,3 +18,5 @@ rootProject.name = "volumetra"
 
 include(":core:spatial")
 include(":testing:fixtures")
+include(":core:imaging")
+include(":core:frames")
