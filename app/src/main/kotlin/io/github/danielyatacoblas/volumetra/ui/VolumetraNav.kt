@@ -1,5 +1,7 @@
 package io.github.danielyatacoblas.volumetra.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -11,25 +13,34 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import io.github.danielyatacoblas.volumetra.AppLocales
+import io.github.danielyatacoblas.volumetra.BuildConfig
+import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.VolumetraApp
 import io.github.danielyatacoblas.volumetra.demo.DemoSeeder
+import io.github.danielyatacoblas.volumetra.designsystem.LocalReducedMotion
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.feature.history.data.CsvExporter
 import io.github.danielyatacoblas.volumetra.feature.history.data.TicketData
+import io.github.danielyatacoblas.volumetra.feature.history.pdf.TicketPdf
 import io.github.danielyatacoblas.volumetra.feature.history.ui.HistoryScreen
 import io.github.danielyatacoblas.volumetra.feature.history.ui.TicketScreen
 import io.github.danielyatacoblas.volumetra.frames.FrameSourceKind
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Onboarding → home → measure (per mode) → ticket · history · about · settings. */
 @Composable
@@ -43,6 +54,8 @@ fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> U
     val scope = rememberCoroutineScope()
     var lastExport by remember { mutableLongStateOf(prefs.lastExportMs) }
     val themeMode by prefs.themeMode.collectAsState()
+    var language by remember { mutableStateOf(if (AppLocales.supported) AppLocales.current(context) else null) }
+    val historyFile = stringResource(R.string.export_history_file)
     val backStackEntry by nav.currentBackStackEntryAsState()
     val onCamera = backStackEntry?.destination?.route?.startsWith("measure/") == true
     LaunchedEffect(onCamera) { onCameraRouteChange(onCamera) }
@@ -74,12 +87,13 @@ fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> U
     }
     // "demo" start route (screenshots, store listing): seed sample history and open the demo.
     LaunchedEffect(startRoute) { if (startRoute == DEMO_ROUTE) openDemo(nav) }
+    val reducedMotion = LocalReducedMotion.current
     Box(Modifier.fillMaxSize().background(VolumetraTheme.colors.background)) {
         NavHost(
             nav,
             startDestination = start,
-            enterTransition = { fadeIn() },
-            exitTransition = { fadeOut() }
+            enterTransition = { if (reducedMotion) EnterTransition.None else fadeIn() },
+            exitTransition = { if (reducedMotion) ExitTransition.None else fadeOut() }
         ) {
             composable("onboarding") {
                 OnboardingScreen(onDone = {
@@ -106,7 +120,9 @@ fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> U
                         records = records,
                         lastExportMs = lastExport,
                         onOpen = { id -> nav.navigate("ticket/$id") },
-                        onExportCsv = { exportCsv("volumetra-historial.csv", CsvExporter.export(records)) },
+                        onExportCsv = {
+                            exportCsv(historyFile, CsvExporter.export(records))
+                        },
                         onLoadDemo = {
                             scope.launch { DemoSeeder.seedIfEmpty(store, container.photosDir)?.let(::markExported) }
                         }
@@ -124,6 +140,19 @@ fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> U
                             onShare = {
                                 exportCsv("volumetra-${record.id.take(8)}.csv", CsvExporter.export(listOf(record)))
                             },
+                            onSharePdf = {
+                                scope.launch {
+                                    val pdf = withContext(Dispatchers.IO) {
+                                        TicketPdf.write(
+                                            context,
+                                            TicketData.of(record),
+                                            BuildConfig.VERSION_NAME,
+                                            container.exportsDir
+                                        )
+                                    }
+                                    Exports.shareFile(context, pdf, "application/pdf")
+                                }
+                            },
                             onNewMeasurement = { nav.popBackStack() }
                         )
                     }
@@ -134,6 +163,13 @@ fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> U
                 SettingsScreen(
                     themeMode = themeMode,
                     onThemeModeChange = prefs::setThemeMode,
+                    language = language,
+                    onLanguageChange = { choice ->
+                        if (AppLocales.supported) {
+                            language = choice
+                            AppLocales.apply(context, choice)
+                        }
+                    },
                     onBack = { if (!nav.popBackStack()) nav.navigate("home") }
                 )
             }

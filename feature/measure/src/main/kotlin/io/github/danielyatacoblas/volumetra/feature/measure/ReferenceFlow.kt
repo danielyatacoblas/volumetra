@@ -13,14 +13,8 @@ import io.github.danielyatacoblas.volumetra.spatial.Vec2
  * Card and face must lie on the same plane; the IMU only guides the user to hold the phone level.
  */
 class ReferenceFlow {
-    enum class Step(val prompt: String) {
-        TOP_CARD("Cara superior: toca las 4 esquinas de la tarjeta (sup-izq, sup-der, inf-der, inf-izq)"),
-        TOP_FACE("Cara superior: toca las 4 esquinas de la caja"),
-        SIDE_CARD("Cara lateral: apoya la tarjeta en un lado y toca sus 4 esquinas"),
-        SIDE_FACE("Cara lateral: toca las 4 esquinas de ese lado"),
-        DONE("Listo"),
-        FAILED("No se pudo calcular: repite con la tarjeta bien visible")
-    }
+    /** Flow step; the UI shows a localized prompt for each one. */
+    enum class Step { TOP_CARD, TOP_FACE, SIDE_CARD, SIDE_FACE, DONE, FAILED }
 
     var step: Step = Step.TOP_CARD
         private set

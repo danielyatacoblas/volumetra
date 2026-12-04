@@ -5,6 +5,7 @@ import io.github.danielyatacoblas.volumetra.inference.Accelerator
 import io.github.danielyatacoblas.volumetra.inference.FakeInferenceEngine
 import io.github.danielyatacoblas.volumetra.inference.InferenceEngineFactory
 import io.github.danielyatacoblas.volumetra.inference.ModelSpec
+import io.github.danielyatacoblas.volumetra.inference.ModelStatus
 import io.github.danielyatacoblas.volumetra.perf.ModelTier
 import org.junit.Test
 
@@ -24,7 +25,7 @@ class EngineHolderTest {
     fun missingModelGivesNullAndStatus() {
         val h = holder(available = false)
         assertThat(h.current(ModelTier.FULL)).isNull()
-        assertThat(h.status).contains("no instalado")
+        assertThat(h.status).isEqualTo(ModelStatus.Missing(ModelSpec.EFFICIENTDET_LITE0.assetPath))
         assertThat(created).isEmpty()
     }
 
@@ -36,7 +37,7 @@ class EngineHolderTest {
         assertThat(e1).isSameInstanceAs(e2)
         assertThat(created).hasSize(1)
         assertThat(created[0].warmupCalls).isEqualTo(1)
-        assertThat(h.status).contains("GPU")
+        assertThat(h.status).isEqualTo(ModelStatus.Loaded(ModelSpec.EFFICIENTDET_LITE0.assetPath, Accelerator.GPU))
     }
 
     @Test
@@ -66,6 +67,6 @@ class EngineHolderTest {
             modelAvailable = { true }
         )
         assertThat(h.current(ModelTier.FULL)).isNull()
-        assertThat(h.status).contains("boom")
+        assertThat(h.status).isEqualTo(ModelStatus.Failed("boom"))
     }
 }

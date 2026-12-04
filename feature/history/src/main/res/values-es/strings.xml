@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_overline">Paquetes medidos</string>
+    <string name="history_title">Historial</string>
+    <string name="history_export_csv">Exportar CSV</string>
+    <string name="history_stat_parcels">Paquetes</string>
+    <string name="history_stat_volume">Volumen</string>
+    <string name="history_stat_volumetric">Peso vol.</string>
+    <string name="history_stat_pending">Pendientes</string>
+    <string name="history_empty_title">Aún no hay paquetes</string>
+    <string name="history_empty_body">Mide una caja y guárdala: aquí verás sus medidas, su peso volumétrico y si ya se exportó.</string>
+    <string name="history_load_demo">Cargar paquetes de ejemplo</string>
+    <string name="history_card_title">#%1$s · %2$s</string>
+    <string name="history_value_cm">%1$s cm</string>
+    <string name="history_volumetric_short">%1$s vol.</string>
+    <string name="history_status_exported">Exportado</string>
+    <string name="history_status_pending">Pendiente</string>
+
+    <string name="history_mode_ar_depth">AR depth</string>
+    <string name="history_mode_manual">Manual</string>
+    <string name="history_mode_card">Tarjeta</string>
+    <string name="history_mode_demo">Demo</string>
+
+    <string name="ticket_overline">Resumen de medición</string>
+    <string name="ticket_date_mode">%1$s · %2$s</string>
+    <string name="ticket_photo">Foto del paquete</string>
+    <string name="ticket_length">Largo</string>
+    <string name="ticket_width">Ancho</string>
+    <string name="ticket_height">Alto</string>
+    <string name="ticket_volume">Volumen</string>
+    <string name="ticket_volumetric_weight">Peso volumétrico</string>
+    <string name="ticket_divisor">Divisor %1$s</string>
+    <string name="ticket_billing_note">Se cobra el mayor entre peso real y volumétrico.</string>
+    <string name="ticket_measured_on_device">Medido en el teléfono · acelerador %1$s</string>
+    <string name="ticket_measured_on_device_thermal">Medido en el teléfono · acelerador %1$s · térmica %2$s</string>
+    <string name="ticket_share_csv">Compartir CSV</string>
+    <string name="ticket_new_measurement">Nueva medición</string>
+    <string name="ticket_share_pdf">Compartir PDF</string>
+
+    <string name="pdf_date">Fecha</string>
+    <string name="pdf_mode">Modo</string>
+    <string name="pdf_footer">Medido en el dispositivo · Volumetra %1$s</string>
+</resources>

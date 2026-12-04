@@ -15,22 +15,25 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
 import io.github.danielyatacoblas.volumetra.designsystem.DisplayFamily
+import io.github.danielyatacoblas.volumetra.designsystem.R as DsR
 import io.github.danielyatacoblas.volumetra.designsystem.VFormat
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.designsystem.animatedValue
+import io.github.danielyatacoblas.volumetra.designsystem.currentLocale
 import io.github.danielyatacoblas.volumetra.feature.measure.OverlayGeometry
 import io.github.danielyatacoblas.volumetra.spatial.BoxDimensions
 import io.github.danielyatacoblas.volumetra.spatial.Vec2
 
 /**
  * Measurement overlay: lime prism with vertex dots, a translucent top face and animated
- * dimension tags (L, A, H) on the visible edges; plus reticle, detection box and manual taps.
+ * dimension tags (length, width, height) on the visible edges; plus reticle, detection box and manual taps.
  * All geometry arrives in normalized view coordinates.
  */
 @Composable
@@ -49,6 +52,10 @@ fun MeasureOverlay(
     val l = animatedValue(dimensions?.lengthCm ?: 0.0)
     val w = animatedValue(dimensions?.widthCm ?: 0.0)
     val h = animatedValue(dimensions?.heightCm ?: 0.0)
+    val locale = currentLocale()
+    val lengthTag = stringResource(DsR.string.ds_dim_length_short)
+    val widthTag = stringResource(DsR.string.ds_dim_width_short)
+    val heightTag = stringResource(DsR.string.ds_dim_height_short)
     val tagStyle = TextStyle(color = colors.onAccentFill, fontSize = 13.sp, fontFamily = DisplayFamily)
 
     Canvas(modifier.fillMaxSize()) {
@@ -75,15 +82,17 @@ fun MeasureOverlay(
                     (1 to 2) to
                         (0 to 1)
                 }
-                drawTag(measurer, tagStyle, colors.accentFill, "L ${VFormat.cm(l)}", mid(top, lengthEdge), appear)
-                drawTag(measurer, tagStyle, colors.accentFill, "A ${VFormat.cm(w)}", mid(top, widthEdge), appear)
+                val lengthText = "$lengthTag ${VFormat.cm(l, locale)}"
+                val widthText = "$widthTag ${VFormat.cm(w, locale)}"
+                drawTag(measurer, tagStyle, colors.accentFill, lengthText, mid(top, lengthEdge), appear)
+                drawTag(measurer, tagStyle, colors.accentFill, widthText, mid(top, widthEdge), appear)
                 // Height on the vertical edge closest to the viewer (lowest on screen).
                 val front = bottom.indices.maxBy { bottom[it].y }
                 drawTag(
                     measurer,
                     tagStyle,
                     colors.accentFill,
-                    "H ${VFormat.cm(h)}",
+                    "$heightTag ${VFormat.cm(h, locale)}",
                     (bottom[front] + top[front]) / 2f,
                     appear
                 )

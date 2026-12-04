@@ -1,5 +1,6 @@
 package io.github.danielyatacoblas.volumetra.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,10 +20,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.danielyatacoblas.volumetra.AppLanguage
+import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.designsystem.GlassPanel
+import io.github.danielyatacoblas.volumetra.designsystem.MinTouchTarget
 import io.github.danielyatacoblas.volumetra.designsystem.Overline
 import io.github.danielyatacoblas.volumetra.designsystem.SegmentedChips
 import io.github.danielyatacoblas.volumetra.designsystem.ThemeMode
@@ -30,9 +36,18 @@ import io.github.danielyatacoblas.volumetra.designsystem.VRadius
 import io.github.danielyatacoblas.volumetra.designsystem.VSpace
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 
-/** Settings: theme mode (system, light, dark). The choice applies at once and is persisted. */
+/**
+ * Settings: theme mode (system, light, dark) and, on API 33+, the app language. Both apply at
+ * once and are persisted. [language] null hides the language row (API 31-32 follow the system).
+ */
 @Composable
-fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    language: AppLanguage?,
+    onLanguageChange: (AppLanguage) -> Unit,
+    onBack: () -> Unit
+) {
     val colors = VolumetraTheme.colors
     Column(
         Modifier
@@ -43,37 +58,82 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
             .testTag("settings"),
         verticalArrangement = Arrangement.spacedBy(VSpace.m)
     ) {
+        val backLabel = stringResource(R.string.settings_back)
         IconButton(
             onClick = onBack,
-            modifier = Modifier.testTag("settings-back").semantics { contentDescription = "Volver" }
+            // Material icon buttons are 40 dp; force the full 48 dp target.
+            modifier = Modifier
+                .size(MinTouchTarget)
+                .testTag("settings-back")
+                .semantics { contentDescription = backLabel }
         ) { BackIcon(colors.textPrimary) }
-        Overline("Ajustes", color = colors.accent)
-        Text("Ajustes", style = MaterialTheme.typography.headlineLarge, color = colors.textPrimary)
-        GlassPanel(Modifier.fillMaxWidth(), radius = VRadius.m) {
-            Column(verticalArrangement = Arrangement.spacedBy(VSpace.m)) {
-                Overline("Tema")
+        Overline(stringResource(R.string.settings_title), color = colors.accent)
+        Text(
+            stringResource(R.string.settings_title),
+            style = MaterialTheme.typography.headlineLarge,
+            color = colors.textPrimary,
+            modifier = Modifier.semantics { heading() }
+        )
+        SettingsSection(
+            title = stringResource(R.string.settings_theme),
+            note = stringResource(R.string.settings_theme_note)
+        ) {
+            val labels = ThemeMode.entries.associateWith { stringResource(themeLabelRes(it)) }
+            SegmentedChips(
+                options = ThemeMode.entries,
+                selected = themeMode,
+                label = { labels.getValue(it) },
+                onSelect = onThemeModeChange,
+                modifier = Modifier.testTag("theme-mode")
+            )
+        }
+        if (language != null) {
+            SettingsSection(
+                title = stringResource(R.string.settings_language),
+                note = stringResource(R.string.settings_language_note),
+                modifier = Modifier.testTag("language-row")
+            ) {
+                val labels = AppLanguage.entries.associateWith { stringResource(languageLabelRes(it)) }
                 SegmentedChips(
-                    options = ThemeMode.entries,
-                    selected = themeMode,
-                    label = ::themeLabel,
-                    onSelect = onThemeModeChange,
-                    modifier = Modifier.testTag("theme-mode")
-                )
-                Text(
-                    "Sistema sigue el ajuste del teléfono. La cámara siempre usa el tema oscuro " +
-                        "para que las medidas se lean sobre cualquier imagen.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textSecondary
+                    options = AppLanguage.entries,
+                    selected = language,
+                    label = { labels.getValue(it) },
+                    onSelect = onLanguageChange,
+                    modifier = Modifier.testTag("app-language")
                 )
             }
         }
     }
 }
 
-internal fun themeLabel(mode: ThemeMode) = when (mode) {
-    ThemeMode.SYSTEM -> "Sistema"
-    ThemeMode.LIGHT -> "Claro"
-    ThemeMode.DARK -> "Oscuro"
+@Composable
+private fun SettingsSection(
+    title: String,
+    note: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    GlassPanel(modifier.fillMaxWidth(), radius = VRadius.m) {
+        Column(verticalArrangement = Arrangement.spacedBy(VSpace.m)) {
+            Overline(title, Modifier.semantics { heading() })
+            content()
+            Text(note, style = MaterialTheme.typography.bodyMedium, color = VolumetraTheme.colors.textSecondary)
+        }
+    }
+}
+
+@StringRes
+internal fun themeLabelRes(mode: ThemeMode): Int = when (mode) {
+    ThemeMode.SYSTEM -> R.string.theme_system
+    ThemeMode.LIGHT -> R.string.theme_light
+    ThemeMode.DARK -> R.string.theme_dark
+}
+
+@StringRes
+internal fun languageLabelRes(language: AppLanguage): Int = when (language) {
+    AppLanguage.SYSTEM -> R.string.language_system
+    AppLanguage.SPANISH -> R.string.language_spanish
+    AppLanguage.ENGLISH -> R.string.language_english
 }
 
 /** Three slider tracks with knobs: the settings glyph (drawn, so no icon library is needed). */

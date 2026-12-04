@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +28,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.danielyatacoblas.volumetra.designsystem.GhostButton
@@ -40,6 +44,8 @@ import io.github.danielyatacoblas.volumetra.designsystem.VFormat
 import io.github.danielyatacoblas.volumetra.designsystem.VRadius
 import io.github.danielyatacoblas.volumetra.designsystem.VSpace
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
+import io.github.danielyatacoblas.volumetra.designsystem.currentLocale
+import io.github.danielyatacoblas.volumetra.feature.history.R
 import io.github.danielyatacoblas.volumetra.feature.history.data.TicketData
 import java.text.DateFormat
 import java.util.Date
@@ -52,38 +58,49 @@ fun TicketScreen(
     ticket: TicketData,
     exported: Boolean,
     onShare: () -> Unit,
+    onSharePdf: () -> Unit,
     onNewMeasurement: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val r = ticket.record
+    val locale = currentLocale()
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(VSpace.l).testTag("ticket"),
         verticalArrangement = Arrangement.spacedBy(VSpace.l)
     ) {
-        Overline("Resumen de medición", color = VolumetraTheme.colors.accent)
+        Overline(
+            stringResource(R.string.ticket_overline),
+            color = VolumetraTheme.colors.accent,
+            modifier = Modifier.semantics { heading() }
+        )
         TicketCard(
             top = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "VOLUMETRA",
+                            stringResource(R.string.ticket_brand),
                             style = MaterialTheme.typography.labelSmall,
                             color = VolumetraTheme.colors.accent
                         )
                         Text(
                             ticket.code,
                             style = NumberStyle.copy(fontSize = 20.sp),
-                            color = VolumetraTheme.colors.textPrimary
+                            color = VolumetraTheme.colors.textPrimary,
+                            modifier = Modifier.semantics { heading() }
                         )
                     }
                     StatusPill(
-                        if (exported) "Exportado" else "Pendiente",
+                        stringResource(exportStatusRes(exported)),
                         if (exported) VolumetraTheme.colors.textSecondary else VolumetraTheme.colors.accent
                     )
                 }
                 Text(
-                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(r.timestampMs)) +
-                        " · " + modeLabel(r.mode),
+                    stringResource(
+                        R.string.ticket_date_mode,
+                        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
+                            .format(Date(r.timestampMs)),
+                        stringResource(modeLabelRes(r.mode))
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = VolumetraTheme.colors.textSecondary,
                     modifier = Modifier.padding(top = VSpace.xxs, bottom = VSpace.m)
@@ -92,52 +109,69 @@ fun TicketScreen(
                 if (photo != null) {
                     Image(
                         photo,
-                        contentDescription = "Foto del paquete",
+                        contentDescription = stringResource(R.string.ticket_photo),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(VRadius.m))
                     )
                 }
                 Column(Modifier.padding(top = VSpace.m), verticalArrangement = Arrangement.spacedBy(VSpace.s)) {
-                    MetricRow("Largo", VFormat.cm(r.lengthCm) + " cm")
-                    MetricRow("Ancho", VFormat.cm(r.widthCm) + " cm")
-                    MetricRow("Alto", VFormat.cm(r.heightCm) + " cm")
-                    MetricRow("Volumen", VFormat.volume(r.volumeCm3))
+                    MetricRow(
+                        stringResource(R.string.ticket_length),
+                        stringResource(R.string.history_value_cm, VFormat.cm(r.lengthCm, locale))
+                    )
+                    MetricRow(
+                        stringResource(R.string.ticket_width),
+                        stringResource(R.string.history_value_cm, VFormat.cm(r.widthCm, locale))
+                    )
+                    MetricRow(
+                        stringResource(R.string.ticket_height),
+                        stringResource(R.string.history_value_cm, VFormat.cm(r.heightCm, locale))
+                    )
+                    MetricRow(stringResource(R.string.ticket_volume), VFormat.volume(r.volumeCm3, locale))
                 }
             },
             bottom = {
-                Overline("Peso volumétrico")
+                Overline(stringResource(R.string.ticket_volumetric_weight), Modifier.semantics { heading() })
                 Column(Modifier.padding(top = VSpace.s), verticalArrangement = Arrangement.spacedBy(VSpace.s)) {
                     ticket.volumetricByDivisor.forEach { (divisor, kg) ->
                         MetricRow(
-                            "Divisor ${VFormat.divisor(divisor)}",
-                            VFormat.kg(kg),
+                            stringResource(R.string.ticket_divisor, VFormat.divisor(divisor)),
+                            VFormat.kg(kg, locale),
                             emphasize =
                                 divisor == r.divisor
                         )
                     }
                 }
                 Text(
-                    "Se cobra el mayor entre peso real y volumétrico.",
+                    stringResource(R.string.ticket_billing_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = VolumetraTheme.colors.textTertiary,
                     modifier = Modifier.padding(top = VSpace.m)
                 )
                 r.accelerator?.let {
                     Text(
-                        "Medido en el teléfono · acelerador $it" + (
-                            r.thermalStatus?.let { t ->
-                                " · térmica $t"
-                            } ?: ""
-                            ),
+                        r.thermalStatus?.let { t -> stringResource(R.string.ticket_measured_on_device_thermal, it, t) }
+                            ?: stringResource(R.string.ticket_measured_on_device, it),
                         style = MaterialTheme.typography.bodySmall,
                         color = VolumetraTheme.colors.textTertiary
                     )
                 }
             }
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(VSpace.s)) {
-            PrimaryButton("Compartir CSV", onShare, Modifier.weight(1f))
-            GhostButton("Nueva medición", onNewMeasurement)
+        // Both shares side by side, the new measurement below; rows wrap further at large font sizes.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(VSpace.s),
+            verticalArrangement = Arrangement.spacedBy(VSpace.s),
+            maxItemsInEachRow = 2
+        ) {
+            PrimaryButton(stringResource(R.string.ticket_share_csv), onShare, Modifier.weight(1f))
+            PrimaryButton(
+                stringResource(R.string.ticket_share_pdf),
+                onSharePdf,
+                Modifier.weight(1f).testTag("share-pdf")
+            )
+            GhostButton(stringResource(R.string.ticket_new_measurement), onNewMeasurement, Modifier.weight(1f))
         }
     }
 }

@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -33,14 +35,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.google.ar.core.ArCoreApk
+import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.designsystem.GhostButton
 import io.github.danielyatacoblas.volumetra.designsystem.GlassPanel
 import io.github.danielyatacoblas.volumetra.designsystem.IsoBoxIllustration
+import io.github.danielyatacoblas.volumetra.designsystem.MinTouchTarget
 import io.github.danielyatacoblas.volumetra.designsystem.Overline
 import io.github.danielyatacoblas.volumetra.designsystem.PrimaryButton
 import io.github.danielyatacoblas.volumetra.designsystem.StatusPill
@@ -50,6 +57,7 @@ import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.frames.DeviceCapabilities
 import io.github.danielyatacoblas.volumetra.frames.FrameSourceKind
 import io.github.danielyatacoblas.volumetra.frames.ImuGravitySensor
+import io.github.danielyatacoblas.volumetra.frames.ImuMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -86,103 +94,142 @@ fun HomeScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "VOLUMETRA",
+                stringResource(R.string.brand_overline),
                 style = MaterialTheme.typography.labelSmall,
                 color = VolumetraTheme.colors.accent,
                 modifier = Modifier.weight(1f)
             )
-            Text(
-                "Acerca de",
-                style = MaterialTheme.typography.labelMedium,
-                color = VolumetraTheme.colors.textSecondary,
-                modifier = Modifier.clickable(onClick = onAbout).padding(VSpace.s)
-            )
+            TextLink(stringResource(R.string.home_about), onAbout)
+            val settingsLabel = stringResource(R.string.home_settings)
             IconButton(
                 onClick = onSettings,
-                modifier = Modifier.testTag("open-settings").semantics { contentDescription = "Ajustes" }
+                // Material icon buttons are 40 dp; force the full 48 dp target.
+                modifier = Modifier
+                    .size(MinTouchTarget)
+                    .testTag("open-settings")
+                    .semantics { contentDescription = settingsLabel }
             ) { SettingsIcon(VolumetraTheme.colors.textSecondary) }
         }
+        // Decorative illustration (no semantics); its fixed height holds no text.
         Box(Modifier.fillMaxWidth().height(230.dp), contentAlignment = Alignment.Center) {
             IsoBoxIllustration(Modifier.size(240.dp))
         }
         Text(
-            "Mide paquetes\nen segundos.",
+            stringResource(R.string.home_title),
             style = MaterialTheme.typography.displayMedium,
-            color = VolumetraTheme.colors.textPrimary
+            color = VolumetraTheme.colors.textPrimary,
+            modifier = Modifier.semantics { heading() }
         )
         Text(
-            "Largo × ancho × alto, volumen y peso volumétrico con la cámara del teléfono. " +
-                "Para couriers, almacenes y tiendas online. Sin cinta métrica y sin nube.",
+            stringResource(R.string.home_body),
             style = MaterialTheme.typography.bodyLarge,
             color = VolumetraTheme.colors.textSecondary
         )
         val c = caps
         if (!granted) {
-            PrimaryButton("Permitir cámara", { permission.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth())
+            PrimaryButton(
+                stringResource(R.string.home_allow_camera),
+                { permission.launch(Manifest.permission.CAMERA) },
+                Modifier.fillMaxWidth()
+            )
         } else if (c != null) {
             PrimaryButton(
-                "Medir una caja",
+                stringResource(R.string.home_measure),
                 { onMeasure(c.bestKind) },
                 Modifier.fillMaxWidth().testTag("measure-best")
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(VSpace.s)) {
-            GhostButton("Ver demo", onDemo, Modifier.weight(1f).testTag("measure-demo"))
-            GhostButton("Historial", onHistory, Modifier.weight(1f))
+            GhostButton(stringResource(R.string.home_demo), onDemo, Modifier.weight(1f).testTag("measure-demo"))
+            GhostButton(stringResource(R.string.home_history), onHistory, Modifier.weight(1f))
         }
         DeviceCard(caps, granted, imuMode)
         if (c?.arCore == DeviceCapabilities.ArSupport.SUPPORTED_NOT_INSTALLED) {
             GhostButton(
-                "Instalar Google Play Services for AR",
+                stringResource(R.string.home_install_ar),
                 { (context as? Activity)?.let { ArCoreApk.getInstance().requestInstall(it, true) } },
                 Modifier.fillMaxWidth()
             )
         }
         if (c != null && c.bestKind != FrameSourceKind.CAMERAX) {
-            Text(
-                "Sin AR: medir con tarjeta ID-1",
-                style = MaterialTheme.typography.labelMedium,
-                color = VolumetraTheme.colors.textSecondary,
-                modifier = Modifier.clickable { onMeasure(FrameSourceKind.CAMERAX) }.padding(VSpace.s)
-            )
+            TextLink(stringResource(R.string.home_no_ar_card), { onMeasure(FrameSourceKind.CAMERAX) })
         }
     }
 }
 
 @Composable
-private fun DeviceCard(caps: DeviceCapabilities?, granted: Boolean, imuMode: String) {
+private fun DeviceCard(caps: DeviceCapabilities?, granted: Boolean, imuMode: ImuMode) {
     GlassPanel(Modifier.fillMaxWidth().testTag("device-card"), radius = VRadius.m) {
         Column(verticalArrangement = Arrangement.spacedBy(VSpace.s)) {
-            Overline("Tu equipo")
+            Overline(stringResource(R.string.device_overline))
             when {
-                !granted -> Text("Falta el permiso de cámara", color = VolumetraTheme.colors.textSecondary)
+                !granted -> Text(
+                    stringResource(R.string.device_no_permission),
+                    color = VolumetraTheme.colors.textSecondary
+                )
 
-                caps == null -> Text("Revisando ARCore y Depth…", color = VolumetraTheme.colors.textSecondary)
+                caps == null -> Text(
+                    stringResource(R.string.device_checking),
+                    color = VolumetraTheme.colors.textSecondary
+                )
 
                 else -> {
                     CapabilityRow(
-                        "ARCore",
-                        arLabel(caps.arCore),
+                        stringResource(R.string.device_arcore),
+                        stringResource(arLabelRes(caps.arCore)),
                         caps.arCore == DeviceCapabilities.ArSupport.SUPPORTED_INSTALLED
                     )
                     CapabilityRow(
-                        "Depth API",
-                        if (caps.rawDepthSupported) "Raw Depth" else yesNo(caps.depthSupported),
+                        stringResource(R.string.device_depth),
+                        stringResource(
+                            when {
+                                caps.rawDepthSupported -> R.string.device_raw_depth
+                                caps.depthSupported -> R.string.yes
+                                else -> R.string.no
+                            }
+                        ),
                         caps.depthSupported
                     )
-                    CapabilityRow("Modo", kindLabel(caps.bestKind), true)
-                    CapabilityRow("SoC", "${caps.socManufacturer} ${caps.socModel}".trim(), null)
-                    CapabilityRow("IMU", imuMode, null)
-                    CapabilityRow("Acelerador", "NPU → GPU → CPU", null)
+                    CapabilityRow(
+                        stringResource(R.string.device_mode),
+                        stringResource(kindLabelRes(caps.bestKind)),
+                        true
+                    )
+                    CapabilityRow(
+                        stringResource(R.string.device_soc),
+                        "${caps.socManufacturer} ${caps.socModel}".trim(),
+                        null
+                    )
+                    CapabilityRow(stringResource(R.string.device_imu), stringResource(imuLabelRes(imuMode)), null)
+                    CapabilityRow(
+                        stringResource(R.string.device_accelerator),
+                        stringResource(R.string.device_accelerator_chain),
+                        null
+                    )
                 }
             }
         }
     }
 }
 
+/** Small text action with a 48 dp touch target, announced as a button. */
+@Composable
+private fun TextLink(text: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .heightIn(min = MinTouchTarget)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = VSpace.s),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, style = MaterialTheme.typography.labelMedium, color = VolumetraTheme.colors.textSecondary)
+    }
+}
+
+/** "ARCore: Available" read as one item; the pill exposes the value as its state. */
 @Composable
 private fun CapabilityRow(label: String, value: String, ok: Boolean?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         Text(
             label,
             style = MaterialTheme.typography.bodyMedium,
@@ -196,18 +243,26 @@ private fun CapabilityRow(label: String, value: String, ok: Boolean?) {
     }
 }
 
-private fun yesNo(b: Boolean) = if (b) "Sí" else "No"
-
-private fun arLabel(s: DeviceCapabilities.ArSupport) = when (s) {
-    DeviceCapabilities.ArSupport.SUPPORTED_INSTALLED -> "Disponible"
-    DeviceCapabilities.ArSupport.SUPPORTED_NOT_INSTALLED -> "Falta instalar"
-    DeviceCapabilities.ArSupport.UNSUPPORTED -> "No compatible"
-    DeviceCapabilities.ArSupport.UNKNOWN -> "No disponible"
+@StringRes
+private fun arLabelRes(s: DeviceCapabilities.ArSupport): Int = when (s) {
+    DeviceCapabilities.ArSupport.SUPPORTED_INSTALLED -> R.string.ar_available
+    DeviceCapabilities.ArSupport.SUPPORTED_NOT_INSTALLED -> R.string.ar_not_installed
+    DeviceCapabilities.ArSupport.UNSUPPORTED -> R.string.ar_unsupported
+    DeviceCapabilities.ArSupport.UNKNOWN -> R.string.ar_unknown
 }
 
-internal fun kindLabel(kind: FrameSourceKind) = when (kind) {
-    FrameSourceKind.ARCORE_DEPTH -> "AR + Depth"
-    FrameSourceKind.ARCORE_PLANE -> "AR con plano"
-    FrameSourceKind.CAMERAX -> "Cámara + tarjeta"
-    FrameSourceKind.SYNTHETIC -> "Demo"
+@StringRes
+internal fun kindLabelRes(kind: FrameSourceKind): Int = when (kind) {
+    FrameSourceKind.ARCORE_DEPTH -> R.string.kind_ar_depth
+    FrameSourceKind.ARCORE_PLANE -> R.string.kind_ar_plane
+    FrameSourceKind.CAMERAX -> R.string.kind_camera_card
+    FrameSourceKind.SYNTHETIC -> R.string.kind_demo
+}
+
+@StringRes
+private fun imuLabelRes(mode: ImuMode): Int = when (mode) {
+    ImuMode.FUSED_ROTATION_VECTOR -> R.string.imu_fused
+    ImuMode.COMPLEMENTARY_FILTER -> R.string.imu_complementary
+    ImuMode.ACCELEROMETER_ONLY -> R.string.imu_accelerometer_only
+    ImuMode.NONE -> R.string.imu_none
 }

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- History -->
+    <string name="history_overline">Measured parcels</string>
+    <string name="history_title">History</string>
+    <string name="history_export_csv">Export CSV</string>
+    <string name="history_stat_parcels">Parcels</string>
+    <string name="history_stat_volume">Volume</string>
+    <string name="history_stat_volumetric">Vol. weight</string>
+    <string name="history_stat_pending">Pending</string>
+    <string name="history_empty_title">No parcels yet</string>
+    <string name="history_empty_body">Measure a box and save it: here you will see its dimensions, its volumetric weight and whether it was exported.</string>
+    <string name="history_load_demo">Load sample parcels</string>
+    <string name="history_card_title">#%1$s · %2$s</string>
+    <string name="history_value_cm">%1$s cm</string>
+    <string name="history_volumetric_short">%1$s vol.</string>
+    <string name="history_status_exported">Exported</string>
+    <string name="history_status_pending">Pending</string>
+
+    <!-- Measuring modes -->
+    <string name="history_mode_ar_depth">AR depth</string>
+    <string name="history_mode_manual">Manual</string>
+    <string name="history_mode_card">Card</string>
+    <string name="history_mode_demo">Demo</string>
+
+    <!-- Ticket -->
+    <string name="ticket_overline">Measurement summary</string>
+    <string name="ticket_brand" translatable="false">VOLUMETRA</string>
+    <string name="ticket_date_mode">%1$s · %2$s</string>
+    <string name="ticket_photo">Parcel photo</string>
+    <string name="ticket_length">Length</string>
+    <string name="ticket_width">Width</string>
+    <string name="ticket_height">Height</string>
+    <string name="ticket_volume">Volume</string>
+    <string name="ticket_volumetric_weight">Volumetric weight</string>
+    <string name="ticket_divisor">Divisor %1$s</string>
+    <string name="ticket_billing_note">The higher of actual and volumetric weight is charged.</string>
+    <string name="ticket_measured_on_device">Measured on the phone · accelerator %1$s</string>
+    <string name="ticket_measured_on_device_thermal">Measured on the phone · accelerator %1$s · thermal %2$s</string>
+    <string name="ticket_share_csv">Share CSV</string>
+    <string name="ticket_new_measurement">New measurement</string>
+    <string name="ticket_share_pdf">Share PDF</string>
+
+    <!-- PDF ticket -->
+    <string name="pdf_date">Date</string>
+    <string name="pdf_mode">Mode</string>
+    <string name="pdf_footer">Measured on-device · Volumetra %1$s</string>
+    <string name="pdf_file_name" translatable="false">volumetra-%1$s.pdf</string>
+</resources>

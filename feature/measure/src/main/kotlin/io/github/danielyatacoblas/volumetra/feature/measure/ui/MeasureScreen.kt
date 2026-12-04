@@ -14,20 +14,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,11 +39,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.danielyatacoblas.volumetra.designsystem.GhostButton
 import io.github.danielyatacoblas.volumetra.designsystem.GlassPanel
 import io.github.danielyatacoblas.volumetra.designsystem.HudChip
 import io.github.danielyatacoblas.volumetra.designsystem.IsoBoxIllustration
+import io.github.danielyatacoblas.volumetra.designsystem.MinTouchTarget
 import io.github.danielyatacoblas.volumetra.designsystem.PrimaryButton
 import io.github.danielyatacoblas.volumetra.designsystem.SegmentedChips
 import io.github.danielyatacoblas.volumetra.designsystem.StatusPill
@@ -48,17 +59,20 @@ import io.github.danielyatacoblas.volumetra.designsystem.VSpace
 import io.github.danielyatacoblas.volumetra.designsystem.VolumeChip
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraDarkSurface
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
+import io.github.danielyatacoblas.volumetra.designsystem.currentLocale
+import io.github.danielyatacoblas.volumetra.designsystem.readoutDescription
 import io.github.danielyatacoblas.volumetra.feature.debugoverlay.DebugOverlay
+import io.github.danielyatacoblas.volumetra.feature.debugoverlay.rememberDebugStrings
 import io.github.danielyatacoblas.volumetra.feature.measure.Guidance
 import io.github.danielyatacoblas.volumetra.feature.measure.ManualCornerSolver
 import io.github.danielyatacoblas.volumetra.feature.measure.MeasureUiState
+import io.github.danielyatacoblas.volumetra.feature.measure.R
 import io.github.danielyatacoblas.volumetra.feature.measure.ReferenceFlow
 import io.github.danielyatacoblas.volumetra.frames.FrameSourceKind
 import io.github.danielyatacoblas.volumetra.inference.Accelerator
 import io.github.danielyatacoblas.volumetra.perf.GovernorMode
 import io.github.danielyatacoblas.volumetra.spatial.BoxDimensions
 import io.github.danielyatacoblas.volumetra.spatial.Vec2
-import java.util.Locale
 
 /** Callbacks from the measure screen to its host. */
 interface MeasureActions {
@@ -189,11 +203,17 @@ private fun MeasureScreenContent(
             val prompt = when (tapMode) {
                 TapMode.NONE -> null
 
-                TapMode.AR_CORNERS ->
-                    "Toca esquina ${taps.size + 1} de ${ManualCornerSolver.TAPS_NEEDED}" +
-                        if (taps.size == ManualCornerSolver.TAPS_NEEDED - 1) " · arista superior" else " · base"
+                TapMode.AR_CORNERS -> stringResource(
+                    if (taps.size == ManualCornerSolver.TAPS_NEEDED - 1) {
+                        R.string.measure_tap_corner_top
+                    } else {
+                        R.string.measure_tap_corner_base
+                    },
+                    taps.size + 1,
+                    ManualCornerSolver.TAPS_NEEDED
+                )
 
-                TapMode.REFERENCE -> referenceStep.prompt
+                TapMode.REFERENCE -> stringResource(referenceStep.promptRes())
             }
             ResultPanel(
                 state = state,
@@ -212,27 +232,52 @@ private fun MeasureScreenContent(
 
 @Composable
 private fun ColumnScope.Hud(state: MeasureUiState, onToggleDebug: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        HudChip(modeLabel(state.kind), dot = VolumetraTheme.colors.accent, modifier = Modifier.testTag("mode-chip"))
-        Spacer(Modifier.weight(1f))
+    // Wraps onto two lines when the text is large instead of overlapping.
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(VSpace.xs),
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        HudChip(
+            stringResource(modeLabelRes(state.kind)),
+            dot = VolumetraTheme.colors.accent,
+            modifier = Modifier.testTag("mode-chip")
+        )
         val mode = state.governor?.mode ?: GovernorMode.NORMAL
-        val (label, color) = when (mode) {
-            GovernorMode.NORMAL -> "Normal" to VolumetraTheme.colors.accent
-            GovernorMode.SAVER -> "Ahorro" to VolumetraTheme.colors.amber
-            GovernorMode.CRITICAL -> "Crítico" to VolumetraTheme.colors.red
+        val color = when (mode) {
+            GovernorMode.NORMAL -> VolumetraTheme.colors.accent
+            GovernorMode.SAVER -> VolumetraTheme.colors.amber
+            GovernorMode.CRITICAL -> VolumetraTheme.colors.red
         }
         val acc = state.perf.accelerator ?: "—"
-        val fps = String.format(Locale.ROOT, "%.0f fps", state.perf.fps)
-        HudChip(
-            "$label · $acc · $fps",
-            dot = color,
-            modifier = Modifier.testTag("thermal-chip").clickable(onClick = onToggleDebug)
-        )
+        val fps = String.format(currentLocale(), "%.0f", state.perf.fps)
+        // The chip is small; the clickable box around it gives a 48 dp touch target.
+        Box(
+            Modifier
+                .testTag("thermal-chip")
+                .heightIn(min = MinTouchTarget)
+                .clickable(
+                    onClickLabel = stringResource(R.string.measure_hud_open_debug),
+                    role = Role.Button,
+                    onClick = onToggleDebug
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            HudChip(
+                stringResource(R.string.measure_hud_status, stringResource(mode.labelRes()), acc, fps),
+                dot = color
+            )
+        }
     }
     val reductions = state.governor?.reductions.orEmpty()
     if (reductions.isNotEmpty()) {
+        val strings = rememberDebugStrings()
         Text(
-            "Bajó: " + reductions.joinToString(" · "),
+            strings.format(
+                strings.reduced,
+                reductions.joinToString(" · ") { strings.reductions.text(it, strings.locale) }
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = VolumetraTheme.colors.amber,
             modifier = Modifier.padding(top = VSpace.xs).align(Alignment.End)
@@ -253,12 +298,18 @@ private fun ResultPanel(
         Column(verticalArrangement = Arrangement.spacedBy(VSpace.m)) {
             val (text, color) = when {
                 prompt != null -> prompt to VolumetraTheme.colors.accent
-                state.guidance == Guidance.READY -> state.guidance.message to VolumetraTheme.colors.accent
-                state.guidance == Guidance.THERMAL_PAUSE -> state.guidance.message to VolumetraTheme.colors.red
-                else -> state.guidance.message to VolumetraTheme.colors.amber
+
+                state.guidance == Guidance.READY ->
+                    stringResource(state.guidance.textRes()) to VolumetraTheme.colors.accent
+
+                state.guidance == Guidance.THERMAL_PAUSE ->
+                    stringResource(state.guidance.textRes()) to VolumetraTheme.colors.red
+
+                else -> stringResource(state.guidance.textRes()) to VolumetraTheme.colors.amber
             }
             StatusPill(text, color, Modifier.testTag("guidance"))
             val d = state.dimensions
+            StableAnnouncement(state)
             AnimatedContent(d != null, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "result") { has ->
                 if (has && d != null) {
                     VolumeChip(d.lengthCm, d.widthCm, d.heightCm, d.volumeCm3, state.volumetricKg)
@@ -270,12 +321,12 @@ private fun ResultPanel(
                         IsoBoxIllustration(Modifier.size(56.dp), progress = 1f, showLabels = false)
                         Column {
                             Text(
-                                "Apunta a una caja",
+                                stringResource(R.string.measure_point_at_box),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = VolumetraTheme.colors.textPrimary
                             )
                             Text(
-                                "Incluye un poco de suelo alrededor",
+                                stringResource(R.string.measure_include_floor),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = VolumetraTheme.colors.textSecondary
                             )
@@ -283,11 +334,15 @@ private fun ResultPanel(
                     }
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(VSpace.xs),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
                 SegmentedChips(DIVISORS, state.divisor, VFormat::divisor, actions::onDivisorChange)
-                Spacer(Modifier.weight(1f))
                 val confidence = if (state.dimensions != null) {
-                    String.format(Locale.ROOT, "%.0f %% conf.", state.confidence * PERCENT)
+                    stringResource(R.string.measure_confidence, VFormat.percent(state.confidence, currentLocale()))
                 } else {
                     ""
                 }
@@ -297,21 +352,55 @@ private fun ResultPanel(
                     color = VolumetraTheme.colors.textSecondary
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(VSpace.s)) {
-                PrimaryButton("Guardar", actions::onSave, Modifier.weight(1f), enabled = state.dimensions != null)
-                GhostButton(if (manualActive) "Cancelar" else "Ajustar", onManual)
-                GhostButton(if (state.frozen) "Reanudar" else "Congelar", onFreeze)
+            // Buttons wrap to a second line at large font sizes.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(VSpace.s),
+                verticalArrangement = Arrangement.spacedBy(VSpace.s)
+            ) {
+                PrimaryButton(
+                    stringResource(R.string.measure_save),
+                    actions::onSave,
+                    Modifier.weight(1f),
+                    enabled = state.dimensions != null
+                )
+                GhostButton(
+                    stringResource(if (manualActive) R.string.measure_cancel else R.string.measure_adjust),
+                    onManual
+                )
+                GhostButton(
+                    stringResource(if (state.frozen) R.string.measure_resume else R.string.measure_freeze),
+                    onFreeze
+                )
             }
         }
     }
 }
 
-private fun modeLabel(kind: FrameSourceKind?): String = when (kind) {
-    FrameSourceKind.ARCORE_DEPTH -> "AR · Depth"
-    FrameSourceKind.ARCORE_PLANE -> "AR · Plano"
-    FrameSourceKind.CAMERAX -> "Cámara · Tarjeta ID-1"
-    FrameSourceKind.SYNTHETIC -> "Demo"
-    null -> "Iniciando"
+/**
+ * Polite live region that speaks the readout once, when the measurement becomes stable.
+ * Its text changes only on that transition, so TalkBack does not read every frame.
+ */
+@Composable
+private fun StableAnnouncement(state: MeasureUiState) {
+    val d = state.dimensions
+    val stableText = if (state.stable && d != null) {
+        readoutDescription(d.lengthCm, d.widthCm, d.heightCm, state.volumetricKg)
+    } else {
+        null
+    }
+    val latest by rememberUpdatedState(stableText)
+    var announced by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(stableText != null) {
+        if (latest != null) announced = latest
+    }
+    Box(
+        Modifier
+            .size(1.dp)
+            .testTag("stable-announcement")
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+                announced?.let { contentDescription = it }
+            }
+    )
 }
-
-private const val PERCENT = 100.0

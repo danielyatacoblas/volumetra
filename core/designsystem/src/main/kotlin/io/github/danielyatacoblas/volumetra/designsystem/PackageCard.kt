@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,7 +25,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** One measured package in the history list. */
+/**
+ * One measured package in the history list. The whole card is one tappable item for
+ * accessibility services; the thumbnail is decorative (the text already says what it is).
+ */
 @Composable
 fun PackageCard(
     title: String,
@@ -75,9 +79,9 @@ fun PackageCard(
                 StatusPill(status, statusColor)
             }
             Text(dims, style = NumberStyle.copy(fontSize = 18.sp), color = VolumetraTheme.colors.textPrimary)
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(VSpace.s),
-                verticalAlignment = Alignment.CenterVertically
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
                 Text(volumetricKg, style = NumberStyle.copy(fontSize = 14.sp), color = VolumetraTheme.colors.accent)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = VolumetraTheme.colors.textTertiary)
