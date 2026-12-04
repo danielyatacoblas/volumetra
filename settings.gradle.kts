@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "volumetra"
 
+include(":core:spatial")
+include(":testing:fixtures")
