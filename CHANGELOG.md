@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Light theme next to the dark one: warm off-white background, white surfaces, graphite text. The lime brand color is split into `accent` (text and icons; dark olive-lime on light) and `accentFill` (lime fill on both themes).
+- Settings screen (reachable from Home) with a System / Light / Dark theme mode, persisted and applied immediately; status and navigation bar icons follow the theme.
+- Animated palette transition (300 ms) when the theme changes.
+- WCAG 2.x contrast function in the design system and JVM tests that assert AA (4.5:1 for text, 3:1 for UI) for every text and accent token in both themes.
+- ADR 0006: the camera view always uses the dark palette.
+
+### Changed
+- Theme tokens moved from the single `VColors` object to an immutable `VolumetraColors` palette provided through `LocalVolumetraColors` and read as `VolumetraTheme.colors`.
+- Dark tertiary text raised from `#5F676E` to `#7E868D` to pass AA on background and surface.
+- Segmented chips expose radio-button semantics (selected state) to accessibility services and tests.
+
 ## [0.1.0] - 2026-12-04
 
 First public MVP.

@@ -1,0 +1,103 @@
+package io.github.danielyatacoblas.volumetra.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.danielyatacoblas.volumetra.designsystem.GlassPanel
+import io.github.danielyatacoblas.volumetra.designsystem.Overline
+import io.github.danielyatacoblas.volumetra.designsystem.SegmentedChips
+import io.github.danielyatacoblas.volumetra.designsystem.ThemeMode
+import io.github.danielyatacoblas.volumetra.designsystem.VRadius
+import io.github.danielyatacoblas.volumetra.designsystem.VSpace
+import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
+
+/** Settings: theme mode (system, light, dark). The choice applies at once and is persisted. */
+@Composable
+fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit, onBack: () -> Unit) {
+    val colors = VolumetraTheme.colors
+    Column(
+        Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = VSpace.xl, vertical = VSpace.l)
+            .testTag("settings"),
+        verticalArrangement = Arrangement.spacedBy(VSpace.m)
+    ) {
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier.testTag("settings-back").semantics { contentDescription = "Volver" }
+        ) { BackIcon(colors.textPrimary) }
+        Overline("Ajustes", color = colors.accent)
+        Text("Ajustes", style = MaterialTheme.typography.headlineLarge, color = colors.textPrimary)
+        GlassPanel(Modifier.fillMaxWidth(), radius = VRadius.m) {
+            Column(verticalArrangement = Arrangement.spacedBy(VSpace.m)) {
+                Overline("Tema")
+                SegmentedChips(
+                    options = ThemeMode.entries,
+                    selected = themeMode,
+                    label = ::themeLabel,
+                    onSelect = onThemeModeChange,
+                    modifier = Modifier.testTag("theme-mode")
+                )
+                Text(
+                    "Sistema sigue el ajuste del teléfono. La cámara siempre usa el tema oscuro " +
+                        "para que las medidas se lean sobre cualquier imagen.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
+                )
+            }
+        }
+    }
+}
+
+internal fun themeLabel(mode: ThemeMode) = when (mode) {
+    ThemeMode.SYSTEM -> "Sistema"
+    ThemeMode.LIGHT -> "Claro"
+    ThemeMode.DARK -> "Oscuro"
+}
+
+/** Three slider tracks with knobs: the settings glyph (drawn, so no icon library is needed). */
+@Composable
+internal fun SettingsIcon(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(22.dp)) {
+        val stroke = size.minDimension * 0.09f
+        val knob = size.minDimension * 0.13f
+        listOf(0.22f to 0.68f, 0.5f to 0.32f, 0.78f to 0.58f).forEach { (y, x) ->
+            val cy = size.height * y
+            val cx = size.width * x
+            drawLine(color, Offset(size.width * 0.08f, cy), Offset(size.width * 0.92f, cy), stroke, StrokeCap.Round)
+            drawCircle(color, knob, Offset(cx, cy))
+        }
+    }
+}
+
+/** Left chevron for the back button. */
+@Composable
+private fun BackIcon(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(22.dp)) {
+        val stroke = size.minDimension * 0.1f
+        val tip = Offset(size.width * 0.3f, size.height / 2)
+        drawLine(color, tip, Offset(size.width * 0.64f, size.height * 0.16f), stroke, StrokeCap.Round)
+        drawLine(color, tip, Offset(size.width * 0.64f, size.height * 0.84f), stroke, StrokeCap.Round)
+    }
+}

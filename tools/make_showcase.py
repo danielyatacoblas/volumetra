@@ -2,9 +2,12 @@
 
 Usage (from the Gradle root): python -I tools/make_showcase.py
 Also writes docs/social-preview.png (1280x640).
+With --themes it only builds docs/themes.png: dark and light rows of Home, History, Ticket and Settings
+from docs/screenshots/themes/{dark,light}-<screen>.png.
 Inputs: docs/screenshots/03-home.png, 04-measure.png, 06-ticket.png (emulator captures, 1080x2400).
 Fonts: Bahnschrift / Segoe UI from Windows, falling back to Pillow's default font.
 """
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -128,6 +131,46 @@ def social_preview():
     print(f"Saved {path} (1280x640)")
 
 
+THEME_SCREENS = [("home", "Home"), ("history", "History"), ("ticket", "Ticket"), ("settings", "Settings")]
+
+
+def themes(width: int = 1800):
+    """docs/themes.png: one row per theme (dark, light) with the same four screens side by side."""
+    shots_dir = SHOTS / "themes"
+    phone_h = 900
+    rows = [("dark", "Dark"), ("light", "Light")]
+    frames = {
+        (theme, screen): phone(Image.open(shots_dir / f"{theme}-{screen}.png"), phone_h)
+        for theme, _ in rows
+        for screen, _ in THEME_SCREENS
+    }
+    fw, fh = next(iter(frames.values())).size
+    label_w, top, gap = 230, 170, 10
+    cw = label_w + len(THEME_SCREENS) * (fw + gap) + 40
+    ch = top + len(rows) * fh + 40
+    bg = Image.new("RGBA", (cw, ch), GRAPHITE + (255,))
+    d = ImageDraw.Draw(bg)
+    title = font(["bahnschrift.ttf", "segoeuib.ttf", "DejaVuSans-Bold.ttf"], 64)
+    small = font(["segoeuib.ttf", "DejaVuSans-Bold.ttf"], 30)
+    d.text((60, 50), "Volumetra 0.2.0 · light and dark themes", font=title, fill=TEXT)
+    for c, (_, name) in enumerate(THEME_SCREENS):
+        x = label_w + c * (fw + gap)
+        d.text((x + fw / 2 - d.textlength(name, font=small) / 2, top - 10), name, font=small, fill=TEXT_2)
+    for r, (theme, name) in enumerate(rows):
+        y = top + r * fh
+        d.text((60, y + fh / 2 - 20), name.upper(), font=small, fill=LIME)
+        for c, (screen, _) in enumerate(THEME_SCREENS):
+            bg.alpha_composite(frames[(theme, screen)], (label_w + c * (fw + gap), y))
+    out = bg.convert("RGB")
+    out = out.resize((width, round(out.height * width / out.width)), Image.LANCZOS)
+    path = ROOT / "docs" / "themes.png"
+    out.save(path, optimize=True)
+    print(f"Saved {path} ({out.width}x{out.height})")
+
+
 if __name__ == "__main__":
-    main()
-    social_preview()
+    if "--themes" in sys.argv:
+        themes()
+    else:
+        main()
+        social_preview()

@@ -1,6 +1,7 @@
 package io.github.danielyatacoblas.volumetra
 
 import android.content.Intent
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -10,6 +11,8 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.google.common.truth.Truth.assertThat
+import io.github.danielyatacoblas.volumetra.designsystem.ThemeMode
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -71,6 +74,20 @@ class DemoFlowTest {
         compose.waitUntil(DEMO_TIMEOUT_MS) {
             compose.onAllNodes(hasTestTag("history-list")).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun settingsSwitchesThemeAndPersistsIt() {
+        launch("home")
+        compose.onNodeWithTag("open-settings").performClick()
+        compose.onNodeWithTag("settings").assertExists()
+        compose.onNodeWithText("Claro").performClick()
+        compose.onNodeWithText("Claro").assertIsSelected()
+        val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VolumetraApp
+        assertThat(app.container.prefs.themeMode.value).isEqualTo(ThemeMode.LIGHT)
+        // Leave the device default for the other tests.
+        compose.onNodeWithText("Sistema").performClick()
+        compose.onNodeWithText("Sistema").assertIsSelected()
     }
 
     private companion object {

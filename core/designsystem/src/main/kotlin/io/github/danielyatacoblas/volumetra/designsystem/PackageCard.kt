@@ -42,15 +42,15 @@ fun PackageCard(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(VColors.Graphite2)
-            .border(1.dp, VColors.Line, shape)
+            .background(VolumetraTheme.colors.surface)
+            .border(1.dp, VolumetraTheme.colors.line, shape)
             .clickable(onClick = onClick)
             .padding(VSpace.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(VSpace.m)
     ) {
         Box(
-            Modifier.size(72.dp).clip(RoundedCornerShape(VRadius.s)).background(VColors.Graphite3),
+            Modifier.size(72.dp).clip(RoundedCornerShape(VRadius.s)).background(VolumetraTheme.colors.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
             if (thumbnail != null) {
@@ -69,18 +69,18 @@ fun PackageCard(
                 Text(
                     title,
                     style = MaterialTheme.typography.labelMedium,
-                    color = VColors.TextSecondary,
+                    color = VolumetraTheme.colors.textSecondary,
                     modifier = Modifier.weight(1f)
                 )
                 StatusPill(status, statusColor)
             }
-            Text(dims, style = NumberStyle.copy(fontSize = 18.sp), color = VColors.TextPrimary)
+            Text(dims, style = NumberStyle.copy(fontSize = 18.sp), color = VolumetraTheme.colors.textPrimary)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(VSpace.s),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(volumetricKg, style = NumberStyle.copy(fontSize = 14.sp), color = VColors.Lime)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = VColors.TextTertiary)
+                Text(volumetricKg, style = NumberStyle.copy(fontSize = 14.sp), color = VolumetraTheme.colors.accent)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = VolumetraTheme.colors.textTertiary)
             }
         }
     }

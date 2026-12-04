@@ -66,7 +66,14 @@ Everything runs on the phone. The build fails if any merged manifest asks for th
 - **Thermal-aware HUD:** Normal / Saver / Critical chip with what was lowered (FPS, resolution, model, paused) (`core/perf`).
 - **Debug overlay:** FPS, dropped frames, p50/p95 per stage, accelerator chain, thermal headroom, forced accelerator, session CSV (`feature/debug-overlay`).
 - **History and ticket:** parcels with photo and export status, totals, receipt-style ticket, CSV export (`feature/history`).
+- **Light, dark or system theme:** settings screen, animated transition, AA-tested tokens (`core/designsystem`).
 - **Demo mode:** a ray-traced parcel with noisy synthetic depth runs through the same pipeline, on any phone (`testing/fixtures`).
+
+## Light and dark themes
+
+<img src="docs/themes.png" alt="Home, History, Ticket and Settings in dark (top) and light (bottom)" width="100%">
+
+**Settings → Tema:** System (default), Light or Dark; the choice is saved and the palette animates over 300 ms. Every text and accent token passes WCAG AA in both themes (unit-tested). The camera view keeps the dark palette on purpose: glass panels and lime readouts must stay legible over any live image ([ADR 0006](docs/adr/0006-dark-camera-surface.md)).
 
 ## Value proposition and business model
 
@@ -89,7 +96,8 @@ Multi-module Kotlin, Jetpack Compose, unidirectional data flow with `StateFlow`,
   [0002 NPU → GPU → CPU chain](docs/adr/0002-npu-gpu-cpu-chain.md) ·
   [0003 Thermal-adaptive pipeline](docs/adr/0003-thermal-adaptive-pipeline.md) ·
   [0004 Model and license](docs/adr/0004-model-and-license.md) ·
-  [0005 16 KB pages and privacy](docs/adr/0005-16kb-pages-and-privacy.md)
+  [0005 16 KB pages and privacy](docs/adr/0005-16kb-pages-and-privacy.md) ·
+  [0006 Dark camera surface](docs/adr/0006-dark-camera-surface.md)
 - 📝 [Changelog](CHANGELOG.md) (Keep a Changelog, SemVer) · [Contributing](CONTRIBUTING.md)
 
 ```mermaid
