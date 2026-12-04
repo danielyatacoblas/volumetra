@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.danielyatacoblas.volumetra.AppLanguage
@@ -65,7 +66,8 @@ fun SettingsScreen(
         Text(
             stringResource(R.string.settings_title),
             style = MaterialTheme.typography.headlineLarge,
-            color = colors.textPrimary
+            color = colors.textPrimary,
+            modifier = Modifier.semantics { heading() }
         )
         SettingsSection(
             title = stringResource(R.string.settings_theme),
@@ -108,7 +110,7 @@ private fun SettingsSection(
 ) {
     GlassPanel(modifier.fillMaxWidth(), radius = VRadius.m) {
         Column(verticalArrangement = Arrangement.spacedBy(VSpace.m)) {
-            Overline(title)
+            Overline(title, Modifier.semantics { heading() })
             content()
             Text(note, style = MaterialTheme.typography.bodyMedium, color = VolumetraTheme.colors.textSecondary)
         }

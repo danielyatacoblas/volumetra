@@ -1,5 +1,7 @@
 package io.github.danielyatacoblas.volumetra.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -27,6 +29,7 @@ import io.github.danielyatacoblas.volumetra.AppLocales
 import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.VolumetraApp
 import io.github.danielyatacoblas.volumetra.demo.DemoSeeder
+import io.github.danielyatacoblas.volumetra.designsystem.LocalReducedMotion
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.feature.history.data.CsvExporter
 import io.github.danielyatacoblas.volumetra.feature.history.data.TicketData
@@ -80,12 +83,13 @@ fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> U
     }
     // "demo" start route (screenshots, store listing): seed sample history and open the demo.
     LaunchedEffect(startRoute) { if (startRoute == DEMO_ROUTE) openDemo(nav) }
+    val reducedMotion = LocalReducedMotion.current
     Box(Modifier.fillMaxSize().background(VolumetraTheme.colors.background)) {
         NavHost(
             nav,
             startDestination = start,
-            enterTransition = { fadeIn() },
-            exitTransition = { fadeOut() }
+            enterTransition = { if (reducedMotion) EnterTransition.None else fadeIn() },
+            exitTransition = { if (reducedMotion) ExitTransition.None else fadeOut() }
         ) {
             composable("onboarding") {
                 OnboardingScreen(onDone = {

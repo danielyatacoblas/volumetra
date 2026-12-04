@@ -13,7 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
+import io.github.danielyatacoblas.volumetra.designsystem.animatorDurationScale
 import io.github.danielyatacoblas.volumetra.designsystem.isDark
+import io.github.danielyatacoblas.volumetra.designsystem.isReducedMotion
 import io.github.danielyatacoblas.volumetra.ui.VolumetraNav
 
 class MainActivity : ComponentActivity() {
@@ -30,6 +32,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val prefs = (application as VolumetraApp).container.prefs
+        // Animations off in system settings: no theme cross-fade, illustrations drawn complete.
+        val reducedMotion = isReducedMotion(animatorDurationScale())
         setContent {
             val themeMode by prefs.themeMode.collectAsState()
             val darkTheme = themeMode.isDark()
@@ -43,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            VolumetraTheme(darkTheme = darkTheme) {
+            VolumetraTheme(darkTheme = darkTheme, reducedMotion = reducedMotion) {
                 VolumetraNav(
                     startRoute = intent?.getStringExtra(EXTRA_ROUTE),
                     onCameraRouteChange = { onCamera = it }

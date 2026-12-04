@@ -46,6 +46,7 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_start">Get started</string>
+    <string name="onboarding_page">Page %1$d of %2$d</string>
     <string name="onboarding_1_overline">The problem</string>
     <string name="onboarding_1_title">Measuring by hand is slow and costs money</string>
     <string name="onboarding_1_body">Tape measure, three measurements, a calculator. One centimetre written down wrong changes the volumetric weight and the shipping rate.</string>

@@ -14,20 +14,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,11 +40,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.danielyatacoblas.volumetra.designsystem.GhostButton
 import io.github.danielyatacoblas.volumetra.designsystem.GlassPanel
 import io.github.danielyatacoblas.volumetra.designsystem.HudChip
 import io.github.danielyatacoblas.volumetra.designsystem.IsoBoxIllustration
+import io.github.danielyatacoblas.volumetra.designsystem.MinTouchTarget
 import io.github.danielyatacoblas.volumetra.designsystem.PrimaryButton
 import io.github.danielyatacoblas.volumetra.designsystem.SegmentedChips
 import io.github.danielyatacoblas.volumetra.designsystem.StatusPill
@@ -50,6 +60,7 @@ import io.github.danielyatacoblas.volumetra.designsystem.VolumeChip
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraDarkSurface
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.designsystem.currentLocale
+import io.github.danielyatacoblas.volumetra.designsystem.readoutDescription
 import io.github.danielyatacoblas.volumetra.feature.debugoverlay.DebugOverlay
 import io.github.danielyatacoblas.volumetra.feature.debugoverlay.rememberDebugStrings
 import io.github.danielyatacoblas.volumetra.feature.measure.Guidance
@@ -221,13 +232,18 @@ private fun MeasureScreenContent(
 
 @Composable
 private fun ColumnScope.Hud(state: MeasureUiState, onToggleDebug: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // Wraps onto two lines when the text is large instead of overlapping.
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(VSpace.xs),
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
         HudChip(
             stringResource(modeLabelRes(state.kind)),
             dot = VolumetraTheme.colors.accent,
             modifier = Modifier.testTag("mode-chip")
         )
-        Spacer(Modifier.weight(1f))
         val mode = state.governor?.mode ?: GovernorMode.NORMAL
         val color = when (mode) {
             GovernorMode.NORMAL -> VolumetraTheme.colors.accent
@@ -236,11 +252,23 @@ private fun ColumnScope.Hud(state: MeasureUiState, onToggleDebug: () -> Unit) {
         }
         val acc = state.perf.accelerator ?: "—"
         val fps = String.format(currentLocale(), "%.0f", state.perf.fps)
-        HudChip(
-            stringResource(R.string.measure_hud_status, stringResource(mode.labelRes()), acc, fps),
-            dot = color,
-            modifier = Modifier.testTag("thermal-chip").clickable(onClick = onToggleDebug)
-        )
+        // The chip is small; the clickable box around it gives a 48 dp touch target.
+        Box(
+            Modifier
+                .testTag("thermal-chip")
+                .heightIn(min = MinTouchTarget)
+                .clickable(
+                    onClickLabel = stringResource(R.string.measure_hud_open_debug),
+                    role = Role.Button,
+                    onClick = onToggleDebug
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            HudChip(
+                stringResource(R.string.measure_hud_status, stringResource(mode.labelRes()), acc, fps),
+                dot = color
+            )
+        }
     }
     val reductions = state.governor?.reductions.orEmpty()
     if (reductions.isNotEmpty()) {
@@ -281,6 +309,7 @@ private fun ResultPanel(
             }
             StatusPill(text, color, Modifier.testTag("guidance"))
             val d = state.dimensions
+            StableAnnouncement(state)
             AnimatedContent(d != null, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "result") { has ->
                 if (has && d != null) {
                     VolumeChip(d.lengthCm, d.widthCm, d.heightCm, d.volumeCm3, state.volumetricKg)
@@ -305,9 +334,13 @@ private fun ResultPanel(
                     }
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(VSpace.xs),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
                 SegmentedChips(DIVISORS, state.divisor, VFormat::divisor, actions::onDivisorChange)
-                Spacer(Modifier.weight(1f))
                 val confidence = if (state.dimensions != null) {
                     stringResource(R.string.measure_confidence, VFormat.percent(state.confidence, currentLocale()))
                 } else {
@@ -319,7 +352,12 @@ private fun ResultPanel(
                     color = VolumetraTheme.colors.textSecondary
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(VSpace.s)) {
+            // Buttons wrap to a second line at large font sizes.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(VSpace.s),
+                verticalArrangement = Arrangement.spacedBy(VSpace.s)
+            ) {
                 PrimaryButton(
                     stringResource(R.string.measure_save),
                     actions::onSave,
@@ -337,4 +375,32 @@ private fun ResultPanel(
             }
         }
     }
+}
+
+/**
+ * Polite live region that speaks the readout once, when the measurement becomes stable.
+ * Its text changes only on that transition, so TalkBack does not read every frame.
+ */
+@Composable
+private fun StableAnnouncement(state: MeasureUiState) {
+    val d = state.dimensions
+    val stableText = if (state.stable && d != null) {
+        readoutDescription(d.lengthCm, d.widthCm, d.heightCm, state.volumetricKg)
+    } else {
+        null
+    }
+    val latest by rememberUpdatedState(stableText)
+    var announced by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(stableText != null) {
+        if (latest != null) announced = latest
+    }
+    Box(
+        Modifier
+            .size(1.dp)
+            .testTag("stable-announcement")
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+                announced?.let { contentDescription = it }
+            }
+    )
 }

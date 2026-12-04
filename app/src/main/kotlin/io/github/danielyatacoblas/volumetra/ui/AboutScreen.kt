@@ -14,6 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.designsystem.GlassPanel
 import io.github.danielyatacoblas.volumetra.designsystem.Overline
@@ -51,7 +53,8 @@ fun AboutScreen() {
         Text(
             stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineLarge,
-            color = VolumetraTheme.colors.textPrimary
+            color = VolumetraTheme.colors.textPrimary,
+            modifier = Modifier.semantics { heading() }
         )
         Text(
             stringResource(R.string.about_body),
@@ -59,7 +62,7 @@ fun AboutScreen() {
             color = VolumetraTheme.colors.textSecondary
         )
         Licenses.entries.forEach { e ->
-            GlassPanel(Modifier.fillMaxWidth(), radius = VRadius.m) {
+            GlassPanel(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, radius = VRadius.m) {
                 Column {
                     Text(
                         stringResource(e.name),
