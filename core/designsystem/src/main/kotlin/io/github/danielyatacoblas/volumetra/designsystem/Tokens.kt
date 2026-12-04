@@ -17,7 +17,7 @@ object VColors {
     val OnLime = Color(0xFF0E1400)
     val TextPrimary = Color(0xFFF2F4F5)
     val TextSecondary = Color(0xFF9AA3AB)
-    val TextTertiary = Color(0xFF5F676E)
+    val TextTertiary = Color(0xFF7E868D) // 5.08:1 on Graphite (WCAG AA)
     val Amber = Color(0xFFFFB547)
     val Red = Color(0xFFFF5A5F)
     val Cyan = Color(0xFF5BE7FF)
