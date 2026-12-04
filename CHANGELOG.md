@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
+### Fixed
+- Tertiary text (timestamps, captions, the About credit) failed WCAG AA: `#5F676E` was 3.26:1 on the graphite background. Raised to `#7E868D` (5.08:1 on background, 4.77:1 on surfaces).
+
 ## [0.1.0] - 2026-12-04
 
 First public MVP.
@@ -18,5 +23,6 @@ First public MVP.
 - Macrobenchmark module, 16 KB page check, build-time guard against the `INTERNET` permission.
 - CI: ktlint, Android lint, unit tests and assembleDebug on every PR.
 
-[Unreleased]: https://github.com/danielyatacoblas/volumetra/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/danielyatacoblas/volumetra/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/danielyatacoblas/volumetra/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/danielyatacoblas/volumetra/releases/tag/v0.1.0
