@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_guidance_starting">Iniciando cámara…</string>
+    <string name="measure_guidance_no_tracking">Mueve el teléfono despacio para escanear la escena</string>
+    <string name="measure_guidance_no_ground">Apunta también al suelo alrededor de la caja</string>
+    <string name="measure_guidance_no_box">Centra la caja en la mira</string>
+    <string name="measure_guidance_too_far">Acércate: mejor entre 0,5 y 1,5 m</string>
+    <string name="measure_guidance_too_close">Aléjate un poco: mejor entre 0,5 y 1,5 m</string>
+    <string name="measure_guidance_hold_still">Mantén el teléfono quieto…</string>
+    <string name="measure_guidance_ready">Medida estable</string>
+    <string name="measure_guidance_tap_corners">Sin depth: toca 3 esquinas de la base y luego la arista superior</string>
+    <string name="measure_guidance_reference_card">Sin AR: usa una tarjeta ID-1 como referencia</string>
+    <string name="measure_guidance_thermal_pause">Equipo caliente: medición congelada</string>
+    <string name="measure_guidance_frozen">Medición congelada</string>
+
+    <string name="measure_reference_top_card">Cara superior: toca las 4 esquinas de la tarjeta (sup-izq, sup-der, inf-der, inf-izq)</string>
+    <string name="measure_reference_top_face">Cara superior: toca las 4 esquinas de la caja</string>
+    <string name="measure_reference_side_card">Cara lateral: apoya la tarjeta en un lado y toca sus 4 esquinas</string>
+    <string name="measure_reference_side_face">Cara lateral: toca las 4 esquinas de ese lado</string>
+    <string name="measure_reference_done">Listo</string>
+    <string name="measure_reference_failed">No se pudo calcular: repite con la tarjeta bien visible</string>
+
+    <string name="measure_tap_corner_base">Toca esquina %1$d de %2$d · base</string>
+    <string name="measure_tap_corner_top">Toca esquina %1$d de %2$d · arista superior</string>
+
+    <string name="measure_mode_ar_depth">AR · Depth</string>
+    <string name="measure_mode_ar_plane">AR · Plano</string>
+    <string name="measure_mode_camera_card">Cámara · Tarjeta ID-1</string>
+    <string name="measure_mode_demo">Demo</string>
+    <string name="measure_mode_starting">Iniciando</string>
+    <string name="measure_governor_normal">Normal</string>
+    <string name="measure_governor_saver">Ahorro</string>
+    <string name="measure_governor_critical">Crítico</string>
+    <string name="measure_hud_status">%1$s · %2$s · %3$s fps</string>
+
+    <string name="measure_point_at_box">Apunta a una caja</string>
+    <string name="measure_include_floor">Incluye un poco de suelo alrededor</string>
+    <string name="measure_confidence">%1$s %% conf.</string>
+    <string name="measure_save">Guardar</string>
+    <string name="measure_cancel">Cancelar</string>
+    <string name="measure_adjust">Ajustar</string>
+    <string name="measure_resume">Reanudar</string>
+    <string name="measure_freeze">Congelar</string>
+</resources>

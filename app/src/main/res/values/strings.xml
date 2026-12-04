@@ -1,4 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Volumetra</string>
+    <string name="app_name" translatable="false">Volumetra</string>
+    <string name="brand_overline" translatable="false">VOLUMETRA</string>
+
+    <!-- Home -->
+    <string name="home_about">About</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_title">Measure parcels\nin seconds.</string>
+    <string name="home_body">Length × width × height, volume and volumetric weight with the phone camera. For couriers, warehouses and online shops. No tape measure and no cloud.</string>
+    <string name="home_allow_camera">Allow camera</string>
+    <string name="home_measure">Measure a box</string>
+    <string name="home_demo">See demo</string>
+    <string name="home_history">History</string>
+    <string name="home_install_ar">Install Google Play Services for AR</string>
+    <string name="home_no_ar_card">No AR: measure with an ID-1 card</string>
+
+    <!-- Device check -->
+    <string name="device_overline">Your device</string>
+    <string name="device_no_permission">Camera permission missing</string>
+    <string name="device_checking">Checking ARCore and Depth…</string>
+    <string name="device_arcore" translatable="false">ARCore</string>
+    <string name="device_depth" translatable="false">Depth API</string>
+    <string name="device_raw_depth" translatable="false">Raw Depth</string>
+    <string name="device_mode">Mode</string>
+    <string name="device_soc" translatable="false">SoC</string>
+    <string name="device_imu" translatable="false">IMU</string>
+    <string name="device_accelerator">Accelerator</string>
+    <string name="device_accelerator_chain" translatable="false">NPU → GPU → CPU</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="ar_available">Available</string>
+    <string name="ar_not_installed">Not installed</string>
+    <string name="ar_unsupported">Not supported</string>
+    <string name="ar_unknown">Unavailable</string>
+    <string name="kind_ar_depth">AR + Depth</string>
+    <string name="kind_ar_plane">AR with plane</string>
+    <string name="kind_camera_card">Camera + card</string>
+    <string name="kind_demo">Demo</string>
+    <string name="imu_fused">Fused rotation vector</string>
+    <string name="imu_complementary">Own complementary filter</string>
+    <string name="imu_accelerometer_only">Accelerometer only</string>
+    <string name="imu_none">No IMU</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_1_overline">The problem</string>
+    <string name="onboarding_1_title">Measuring by hand is slow and costs money</string>
+    <string name="onboarding_1_body">Tape measure, three measurements, a calculator. One centimetre written down wrong changes the volumetric weight and the shipping rate.</string>
+    <string name="onboarding_2_overline">How it works</string>
+    <string name="onboarding_2_title">Point at the box. Done.</string>
+    <string name="onboarding_2_body">Volumetra finds the box with on-device AI and measures it in 3D with the depth camera: length, width and height in seconds.</string>
+    <string name="onboarding_3_overline">For your operation</string>
+    <string name="onboarding_3_title">History, ticket and CSV</string>
+    <string name="onboarding_3_body">Every parcel is saved with a photo, dimensions and volumetric weight. Export to your system without uploading anything to the cloud.</string>
+
+    <!-- About -->
+    <string name="about_body">Everything is processed on the phone. The app does not ask for network permission and does not use AGPL models (Ultralytics).</string>
+    <string name="about_credit">Code: MIT · danielyatacoblas</string>
+    <string name="about_name_detector" translatable="false">EfficientDet-Lite0 int8</string>
+    <string name="about_name_dataset">Own box dataset</string>
+    <string name="about_name_litert" translatable="false">LiteRT 2.4.1</string>
+    <string name="about_name_arcore" translatable="false">ARCore SDK 1.57.0</string>
+    <string name="about_name_camerax" translatable="false">CameraX 1.7.0</string>
+    <string name="about_name_compose" translatable="false">Jetpack Compose, AndroidX</string>
+    <string name="about_name_fonts" translatable="false">Space Grotesk, Inter Tight</string>
+    <string name="about_name_coroutines" translatable="false">Kotlin coroutines</string>
+    <string name="about_use_detection">Box detection</string>
+    <string name="about_use_dataset">Retraining and accuracy set</string>
+    <string name="about_use_inference">NPU / GPU / CPU inference</string>
+    <string name="about_use_arcore">Pose, planes and Depth</string>
+    <string name="about_use_camerax">Camera without AR</string>
+    <string name="about_use_ui" translatable="false">UI</string>
+    <string name="about_use_fonts">Typography (Google Fonts)</string>
+    <string name="about_use_concurrency">Concurrency</string>
+    <string name="about_license_detector" translatable="false">Apache-2.0 · litert-community (Hugging Face)</string>
+    <string name="about_license_pending">Pending decision</string>
+    <string name="about_license_apache" translatable="false">Apache-2.0</string>
+    <string name="about_license_arcore">Additional ARCore terms (Google)</string>
+    <string name="about_license_ofl" translatable="false">SIL Open Font License 1.1</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_note">System follows the phone setting. The camera always uses the dark theme so measurements read over any image.</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_note">System follows the phone language.</string>
+    <string name="language_system">System</string>
+    <!-- Language names are written in their own language. -->
+    <string name="language_spanish" translatable="false">Español</string>
+    <string name="language_english" translatable="false">English</string>
+
+    <!-- Measure host -->
+    <string name="synthetic_scene">Synthetic scene</string>
+    <string name="arcore_error">ARCore: %1$s</string>
+    <string name="export_history_file">volumetra-history.csv</string>
+    <string name="export_session_file">volumetra-session.csv</string>
 </resources>

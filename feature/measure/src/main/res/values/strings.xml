@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Guidance pill -->
+    <string name="measure_guidance_starting">Starting camera…</string>
+    <string name="measure_guidance_no_tracking">Move the phone slowly to scan the scene</string>
+    <string name="measure_guidance_no_ground">Also point at the floor around the box</string>
+    <string name="measure_guidance_no_box">Centre the box in the reticle</string>
+    <string name="measure_guidance_too_far">Move closer: best between 0.5 and 1.5 m</string>
+    <string name="measure_guidance_too_close">Step back a little: best between 0.5 and 1.5 m</string>
+    <string name="measure_guidance_hold_still">Hold the phone still…</string>
+    <string name="measure_guidance_ready">Stable measurement</string>
+    <string name="measure_guidance_tap_corners">No depth: tap 3 corners of the base, then the top edge</string>
+    <string name="measure_guidance_reference_card">No AR: use an ID-1 card as reference</string>
+    <string name="measure_guidance_thermal_pause">Device is hot: measurement frozen</string>
+    <string name="measure_guidance_frozen">Measurement frozen</string>
+
+    <!-- Reference card flow (no AR) -->
+    <string name="measure_reference_top_card">Top face: tap the card\'s 4 corners (top-left, top-right, bottom-right, bottom-left)</string>
+    <string name="measure_reference_top_face">Top face: tap the box\'s 4 corners</string>
+    <string name="measure_reference_side_card">Side face: rest the card on one side and tap its 4 corners</string>
+    <string name="measure_reference_side_face">Side face: tap the 4 corners of that side</string>
+    <string name="measure_reference_done">Done</string>
+    <string name="measure_reference_failed">Could not compute: try again with the card clearly visible</string>
+
+    <!-- Manual corners on a frozen AR frame -->
+    <string name="measure_tap_corner_base">Tap corner %1$d of %2$d · base</string>
+    <string name="measure_tap_corner_top">Tap corner %1$d of %2$d · top edge</string>
+
+    <!-- HUD -->
+    <string name="measure_mode_ar_depth">AR · Depth</string>
+    <string name="measure_mode_ar_plane">AR · Plane</string>
+    <string name="measure_mode_camera_card">Camera · ID-1 card</string>
+    <string name="measure_mode_demo">Demo</string>
+    <string name="measure_mode_starting">Starting</string>
+    <string name="measure_governor_normal">Normal</string>
+    <string name="measure_governor_saver">Saver</string>
+    <string name="measure_governor_critical">Critical</string>
+    <string name="measure_hud_status">%1$s · %2$s · %3$s fps</string>
+
+    <!-- Result panel -->
+    <string name="measure_point_at_box">Point at a box</string>
+    <string name="measure_include_floor">Include a little floor around it</string>
+    <string name="measure_confidence">%1$s%% conf.</string>
+    <string name="measure_save">Save</string>
+    <string name="measure_cancel">Cancel</string>
+    <string name="measure_adjust">Adjust</string>
+    <string name="measure_resume">Resume</string>
+    <string name="measure_freeze">Freeze</string>
+</resources>

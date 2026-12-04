@@ -92,8 +92,13 @@ fun <T> SegmentedChips(
     }
 }
 
-/** Small overline label ("VOLUMEN", "PESO VOL."). */
+/** Small overline label ("VOLUME", "VOLUMETRIC WEIGHT"), upper-cased for the current locale. */
 @Composable
 fun Overline(text: String, modifier: Modifier = Modifier, color: Color = VolumetraTheme.colors.textSecondary) {
-    Text(text.uppercase(), color = color, style = MaterialTheme.typography.labelSmall, modifier = modifier)
+    Text(
+        text.uppercase(currentLocale()),
+        color = color,
+        style = MaterialTheme.typography.labelSmall,
+        modifier = modifier
+    )
 }

@@ -74,6 +74,9 @@ android {
 
     androidResources {
         noCompress += "tflite"
+        // Per-app language (Settings, API 33+): English (default resources) and Spanish.
+        generateLocaleConfig = true
+        localeFilters += listOf("en", "es")
     }
 
     testOptions {

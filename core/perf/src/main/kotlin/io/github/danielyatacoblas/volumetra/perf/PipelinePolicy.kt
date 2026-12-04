@@ -20,7 +20,7 @@ data class PipelinePolicy(
     val paused: Boolean
 )
 
-/** Governor mode shown as a UI chip: Normal / Ahorro / Crítico. */
+/** Governor mode shown as a UI chip: Normal / Saver / Critical. */
 enum class GovernorMode { NORMAL, SAVER, CRITICAL }
 
 /** Thermal status → pipeline policy. */

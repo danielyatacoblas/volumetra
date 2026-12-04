@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_about">Acerca de</string>
+    <string name="home_settings">Ajustes</string>
+    <string name="home_title">Mide paquetes\nen segundos.</string>
+    <string name="home_body">Largo × ancho × alto, volumen y peso volumétrico con la cámara del teléfono. Para couriers, almacenes y tiendas online. Sin cinta métrica y sin nube.</string>
+    <string name="home_allow_camera">Permitir cámara</string>
+    <string name="home_measure">Medir una caja</string>
+    <string name="home_demo">Ver demo</string>
+    <string name="home_history">Historial</string>
+    <string name="home_install_ar">Instalar Google Play Services for AR</string>
+    <string name="home_no_ar_card">Sin AR: medir con tarjeta ID-1</string>
+
+    <string name="device_overline">Tu equipo</string>
+    <string name="device_no_permission">Falta el permiso de cámara</string>
+    <string name="device_checking">Revisando ARCore y Depth…</string>
+    <string name="device_mode">Modo</string>
+    <string name="device_accelerator">Acelerador</string>
+    <string name="yes">Sí</string>
+    <string name="no">No</string>
+    <string name="ar_available">Disponible</string>
+    <string name="ar_not_installed">Falta instalar</string>
+    <string name="ar_unsupported">No compatible</string>
+    <string name="ar_unknown">No disponible</string>
+    <string name="kind_ar_depth">AR + Depth</string>
+    <string name="kind_ar_plane">AR con plano</string>
+    <string name="kind_camera_card">Cámara + tarjeta</string>
+    <string name="kind_demo">Demo</string>
+    <string name="imu_fused">Vector de rotación fusionado</string>
+    <string name="imu_complementary">Filtro complementario propio</string>
+    <string name="imu_accelerometer_only">Solo acelerómetro</string>
+    <string name="imu_none">Sin IMU</string>
+
+    <string name="onboarding_skip">Saltar</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_start">Empezar</string>
+    <string name="onboarding_1_overline">El problema</string>
+    <string name="onboarding_1_title">Medir a mano es lento y cuesta dinero</string>
+    <string name="onboarding_1_body">Cinta métrica, tres medidas, una calculadora. Un centímetro mal anotado cambia el peso volumétrico y la tarifa del envío.</string>
+    <string name="onboarding_2_overline">Cómo funciona</string>
+    <string name="onboarding_2_title">Apunta a la caja. Listo.</string>
+    <string name="onboarding_2_body">Volumetra encuentra la caja con IA en el teléfono y la mide en 3D con la cámara de profundidad: largo, ancho y alto en segundos.</string>
+    <string name="onboarding_3_overline">Para tu operación</string>
+    <string name="onboarding_3_title">Historial, ticket y CSV</string>
+    <string name="onboarding_3_body">Cada paquete queda con foto, medidas y peso volumétrico. Exporta a tu sistema sin subir nada a la nube.</string>
+
+    <string name="about_body">Todo se procesa en el teléfono. La app no pide permiso de red y no usa modelos AGPL (Ultralytics).</string>
+    <string name="about_credit">Código: MIT · danielyatacoblas</string>
+    <string name="about_name_dataset">Dataset propio de cajas</string>
+    <string name="about_use_detection">Detección de la caja</string>
+    <string name="about_use_dataset">Reentreno y set de precisión</string>
+    <string name="about_use_inference">Inferencia NPU / GPU / CPU</string>
+    <string name="about_use_arcore">Pose, planos y Depth</string>
+    <string name="about_use_camerax">Cámara sin AR</string>
+    <string name="about_use_fonts">Tipografía (Google Fonts)</string>
+    <string name="about_use_concurrency">Concurrencia</string>
+    <string name="about_license_pending">Pendiente de decidir</string>
+    <string name="about_license_arcore">Términos adicionales de ARCore (Google)</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_back">Volver</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_note">Sistema sigue el ajuste del teléfono. La cámara siempre usa el tema oscuro para que las medidas se lean sobre cualquier imagen.</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_note">Sistema sigue el idioma del teléfono.</string>
+    <string name="language_system">Sistema</string>
+
+    <string name="synthetic_scene">Escena sintética</string>
+    <string name="arcore_error">ARCore: %1$s</string>
+    <string name="export_history_file">volumetra-historial.csv</string>
+    <string name="export_session_file">volumetra-sesion.csv</string>
+</resources>

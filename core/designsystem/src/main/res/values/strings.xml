@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_volume">Volume</string>
+    <string name="ds_volumetric_weight">Volumetric weight</string>
+    <!-- One-letter dimension tags drawn on the box: length, width, height. -->
+    <string name="ds_dim_length_short">L</string>
+    <string name="ds_dim_width_short">W</string>
+    <string name="ds_dim_height_short">H</string>
+</resources>

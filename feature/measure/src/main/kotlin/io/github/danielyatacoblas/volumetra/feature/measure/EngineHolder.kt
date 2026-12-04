@@ -4,6 +4,7 @@ import io.github.danielyatacoblas.volumetra.inference.Accelerator
 import io.github.danielyatacoblas.volumetra.inference.InferenceEngine
 import io.github.danielyatacoblas.volumetra.inference.InferenceEngineFactory
 import io.github.danielyatacoblas.volumetra.inference.ModelSpec
+import io.github.danielyatacoblas.volumetra.inference.ModelStatus
 import io.github.danielyatacoblas.volumetra.perf.ModelTier
 
 /**
@@ -23,8 +24,8 @@ class EngineHolder(
 
     var forcedAccelerator: Accelerator? = null
 
-    /** Human-readable model status for the debug overlay. */
-    var status: String = "Modelo sin cargar"
+    /** Model status for the debug overlay. */
+    var status: ModelStatus = ModelStatus.NotLoaded
         private set
 
     fun current(tier: ModelTier): InferenceEngine? {
@@ -34,16 +35,16 @@ class EngineHolder(
         builtFor = key
         val spec = specFor(tier) ?: specFor(ModelTier.FULL)
         if (spec == null || !modelAvailable(spec)) {
-            status = "Modelo no instalado (${spec?.assetPath ?: "sin spec"}): medición por mira central"
+            status = ModelStatus.Missing(spec?.assetPath)
             return null
         }
         engine = try {
             factory.create(spec, forcedAccelerator).also { e ->
                 e.warmup()
-                status = "${e.spec.assetPath} en ${e.activeAccelerator}"
+                status = ModelStatus.Loaded(e.spec.assetPath, e.activeAccelerator)
             }
         } catch (e: Exception) {
-            status = "No se pudo cargar el modelo: ${e.message}"
+            status = ModelStatus.Failed(e.message)
             null
         }
         return engine

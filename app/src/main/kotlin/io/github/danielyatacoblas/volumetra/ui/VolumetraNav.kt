@@ -11,16 +11,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import io.github.danielyatacoblas.volumetra.AppLocales
+import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.VolumetraApp
 import io.github.danielyatacoblas.volumetra.demo.DemoSeeder
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
@@ -43,6 +47,8 @@ fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> U
     val scope = rememberCoroutineScope()
     var lastExport by remember { mutableLongStateOf(prefs.lastExportMs) }
     val themeMode by prefs.themeMode.collectAsState()
+    var language by remember { mutableStateOf(if (AppLocales.supported) AppLocales.current(context) else null) }
+    val historyFile = stringResource(R.string.export_history_file)
     val backStackEntry by nav.currentBackStackEntryAsState()
     val onCamera = backStackEntry?.destination?.route?.startsWith("measure/") == true
     LaunchedEffect(onCamera) { onCameraRouteChange(onCamera) }
@@ -106,7 +112,9 @@ fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> U
                         records = records,
                         lastExportMs = lastExport,
                         onOpen = { id -> nav.navigate("ticket/$id") },
-                        onExportCsv = { exportCsv("volumetra-historial.csv", CsvExporter.export(records)) },
+                        onExportCsv = {
+                            exportCsv(historyFile, CsvExporter.export(records))
+                        },
                         onLoadDemo = {
                             scope.launch { DemoSeeder.seedIfEmpty(store, container.photosDir)?.let(::markExported) }
                         }
@@ -134,6 +142,13 @@ fun VolumetraNav(startRoute: String? = null, onCameraRouteChange: (Boolean) -> U
                 SettingsScreen(
                     themeMode = themeMode,
                     onThemeModeChange = prefs::setThemeMode,
+                    language = language,
+                    onLanguageChange = { choice ->
+                        if (AppLocales.supported) {
+                            language = choice
+                            AppLocales.apply(context, choice)
+                        }
+                    },
                     onBack = { if (!nav.popBackStack()) nav.navigate("home") }
                 )
             }

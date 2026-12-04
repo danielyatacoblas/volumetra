@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 
 /** Animated number (tabular), e.g. a dimension that settles while the stabilizer converges. */
@@ -38,10 +39,11 @@ fun VolumeChip(
     val l = animatedValue(lengthCm)
     val w = animatedValue(widthCm)
     val h = animatedValue(heightCm)
+    val locale = currentLocale()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(VSpace.s)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                VFormat.dims(l, w, h),
+                VFormat.dims(l, w, h, locale),
                 style = NumberStyle.copy(fontSize = 30.sp, lineHeight = 32.sp),
                 color = VolumetraTheme.colors.textPrimary
             )
@@ -59,19 +61,20 @@ fun VolumeChip(
             ).padding(horizontal = VSpace.l, vertical = VSpace.m),
             horizontalArrangement = Arrangement.spacedBy(VSpace.xl)
         ) {
+            val overlineColor = VolumetraTheme.colors.onAccentFill.copy(alpha = 0.7f)
             Column {
-                Overline("Volumen", color = VolumetraTheme.colors.onAccentFill.copy(alpha = 0.7f))
+                Overline(stringResource(R.string.ds_volume), color = overlineColor)
                 Text(
-                    VFormat.volume(volumeCm3),
+                    VFormat.volume(volumeCm3, locale),
                     style = NumberStyle.copy(fontSize = 22.sp),
                     color = VolumetraTheme.colors.onAccentFill
                 )
             }
             if (volumetricKg != null) {
                 Column {
-                    Overline("Peso volumétrico", color = VolumetraTheme.colors.onAccentFill.copy(alpha = 0.7f))
+                    Overline(stringResource(R.string.ds_volumetric_weight), color = overlineColor)
                     Text(
-                        VFormat.kg(animatedValue(volumetricKg)),
+                        VFormat.kg(animatedValue(volumetricKg), locale),
                         style = NumberStyle.copy(fontSize = 22.sp),
                         color = VolumetraTheme.colors.onAccentFill
                     )

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
@@ -23,6 +24,7 @@ import io.github.danielyatacoblas.volumetra.designsystem.VSpace
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.inference.Accelerator
 import io.github.danielyatacoblas.volumetra.inference.Attempt
+import io.github.danielyatacoblas.volumetra.inference.ModelStatus
 import io.github.danielyatacoblas.volumetra.perf.PerfSnapshot
 
 /**
@@ -33,7 +35,7 @@ import io.github.danielyatacoblas.volumetra.perf.PerfSnapshot
 fun DebugOverlay(
     perf: PerfSnapshot,
     attempts: List<Attempt>,
-    modelStatus: String,
+    modelStatus: ModelStatus?,
     droppedFrames: Long,
     forcedAccelerator: Accelerator?,
     onForceAccelerator: (Accelerator?) -> Unit,
@@ -53,13 +55,17 @@ fun DebugOverlay(
         strong = true
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(VSpace.xs)) {
-            Overline("Rendimiento", color = VolumetraTheme.colors.accent)
-            DebugFormat.lines(perf, attempts, modelStatus, droppedFrames).forEach { Text(it, style = mono) }
+            Overline(stringResource(R.string.debug_title), color = VolumetraTheme.colors.accent)
+            val strings = rememberDebugStrings()
+            DebugFormat.lines(perf, attempts, modelStatus, droppedFrames, strings).forEach { Text(it, style = mono) }
             Row(Modifier.padding(top = VSpace.xs), verticalAlignment = Alignment.CenterVertically) {
                 val options: List<Accelerator?> = listOf(null) + Accelerator.entries
-                SegmentedChips(options, forcedAccelerator, { it?.name ?: "Auto" }, onForceAccelerator)
+                val auto = stringResource(R.string.debug_auto)
+                SegmentedChips(options, forcedAccelerator, { it?.name ?: auto }, onForceAccelerator)
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onExportSession) { Text("CSV", color = VolumetraTheme.colors.accent) }
+                TextButton(onClick = onExportSession) {
+                    Text(stringResource(R.string.debug_export_csv), color = VolumetraTheme.colors.accent)
+                }
             }
         }
     }

@@ -1,5 +1,6 @@
 package io.github.danielyatacoblas.volumetra.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -30,7 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.designsystem.IsoBoxIllustration
 import io.github.danielyatacoblas.volumetra.designsystem.Overline
 import io.github.danielyatacoblas.volumetra.designsystem.PrimaryButton
@@ -38,27 +41,17 @@ import io.github.danielyatacoblas.volumetra.designsystem.VSpace
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import kotlinx.coroutines.launch
 
-private data class Page(val overline: String, val title: String, val body: String, val tape: Boolean)
+private data class Page(
+    @param:StringRes val overline: Int,
+    @param:StringRes val title: Int,
+    @param:StringRes val body: Int,
+    val tape: Boolean
+)
 
 private val Pages = listOf(
-    Page(
-        "El problema",
-        "Medir a mano es lento y cuesta dinero",
-        "Cinta métrica, tres medidas, una calculadora. Un centímetro mal anotado cambia el peso volumétrico y la tarifa del envío.",
-        tape = true
-    ),
-    Page(
-        "Cómo funciona",
-        "Apunta a la caja. Listo.",
-        "Volumetra encuentra la caja con IA en el teléfono y la mide en 3D con la cámara de profundidad: largo, ancho y alto en segundos.",
-        tape = false
-    ),
-    Page(
-        "Para tu operación",
-        "Historial, ticket y CSV",
-        "Cada paquete queda con foto, medidas y peso volumétrico. Exporta a tu sistema sin subir nada a la nube.",
-        tape = false
-    )
+    Page(R.string.onboarding_1_overline, R.string.onboarding_1_title, R.string.onboarding_1_body, tape = true),
+    Page(R.string.onboarding_2_overline, R.string.onboarding_2_title, R.string.onboarding_2_body, tape = false),
+    Page(R.string.onboarding_3_overline, R.string.onboarding_3_title, R.string.onboarding_3_body, tape = false)
 )
 
 /** Three-page onboarding with the brand illustration; the lines draw in on each page. */
@@ -76,12 +69,14 @@ fun OnboardingScreen(onDone: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "VOLUMETRA",
+                stringResource(R.string.brand_overline),
                 style = MaterialTheme.typography.labelSmall,
                 color = VolumetraTheme.colors.accent,
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = onDone) { Text("Saltar", color = VolumetraTheme.colors.textSecondary) }
+            TextButton(onClick = onDone) {
+                Text(stringResource(R.string.onboarding_skip), color = VolumetraTheme.colors.textSecondary)
+            }
         }
         HorizontalPager(pager, Modifier.weight(1f)) { index ->
             val page = Pages[index]
@@ -101,15 +96,15 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(VSpace.xl))
-                Overline(page.overline, color = VolumetraTheme.colors.accent)
+                Overline(stringResource(page.overline), color = VolumetraTheme.colors.accent)
                 Text(
-                    page.title,
+                    stringResource(page.title),
                     style = MaterialTheme.typography.displayMedium,
                     color = VolumetraTheme.colors.textPrimary,
                     modifier = Modifier.padding(top = VSpace.s)
                 )
                 Text(
-                    page.body,
+                    stringResource(page.body),
                     style = MaterialTheme.typography.bodyLarge,
                     color = VolumetraTheme.colors.textSecondary,
                     modifier = Modifier.padding(top = VSpace.m)
@@ -134,7 +129,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
             }
             val last = pager.currentPage == Pages.lastIndex
             PrimaryButton(
-                if (last) "Empezar" else "Siguiente",
+                stringResource(if (last) R.string.onboarding_start else R.string.onboarding_next),
                 onClick = { if (last) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                 modifier = Modifier.testTag("onboarding-next")
             )

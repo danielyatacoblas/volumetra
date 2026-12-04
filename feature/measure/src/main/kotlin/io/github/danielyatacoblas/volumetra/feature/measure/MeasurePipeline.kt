@@ -8,6 +8,7 @@ import io.github.danielyatacoblas.volumetra.imaging.YuvToRgb
 import io.github.danielyatacoblas.volumetra.inference.Detection
 import io.github.danielyatacoblas.volumetra.inference.DetectionSelector
 import io.github.danielyatacoblas.volumetra.inference.InferenceEngine
+import io.github.danielyatacoblas.volumetra.inference.ModelStatus
 import io.github.danielyatacoblas.volumetra.perf.AnalysisResolution
 import io.github.danielyatacoblas.volumetra.perf.CpuHintSession
 import io.github.danielyatacoblas.volumetra.perf.FpsCounter
@@ -80,7 +81,7 @@ class MeasurePipeline(
     private var lastDetectionFrame = -1L
     private var frozen = false
     private var sessionStartNanos = -1L
-    private var modelStatusProvider: () -> String = { "" }
+    private var modelStatusProvider: () -> ModelStatus = { ModelStatus.NotLoaded }
     private var droppedProvider: () -> Long = { 0L }
 
     /** Last RGB image converted for inference (for the history photo). Pipeline thread only. */
@@ -96,7 +97,7 @@ class MeasurePipeline(
         _state.update { s -> s.copy(divisor = divisor, volumetricKg = s.dimensions?.let { kg(it, divisor) }) }
     }
 
-    fun setStatusProviders(modelStatus: () -> String, dropped: () -> Long) {
+    fun setStatusProviders(modelStatus: () -> ModelStatus, dropped: () -> Long) {
         modelStatusProvider = modelStatus
         droppedProvider = dropped
     }

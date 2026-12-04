@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_volume">Volumen</string>
+    <string name="ds_volumetric_weight">Peso volumétrico</string>
+    <string name="ds_dim_length_short">L</string>
+    <string name="ds_dim_width_short">A</string>
+    <string name="ds_dim_height_short">H</string>
+</resources>

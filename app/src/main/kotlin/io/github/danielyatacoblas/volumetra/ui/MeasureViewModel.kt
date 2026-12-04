@@ -65,7 +65,7 @@ class MeasureViewModel(app: Application, val kind: FrameSourceKind) : AndroidVie
 
     private val engineFactory: InferenceEngineFactory = synthetic?.let { demo ->
         InferenceEngineFactory { spec, forced ->
-            FakeInferenceEngine(spec.copy(assetPath = "detector sintético (demo)"), forced ?: Accelerator.CPU) {
+            FakeInferenceEngine(spec.copy(assetPath = "demo-detector"), forced ?: Accelerator.CPU) {
                 demo.currentDetections
             }
         }
