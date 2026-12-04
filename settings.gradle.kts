@@ -16,13 +16,15 @@ dependencyResolutionManagement {
 
 rootProject.name = "volumetra"
 
-include(":core:spatial")
-include(":testing:fixtures")
-include(":core:imaging")
+include(":app")
 include(":core:frames")
+include(":core:imaging")
 include(":core:inference")
+include(":core:spatial")
 include(":core:perf")
 include(":core:designsystem")
-include(":feature:debug-overlay")
-include(":feature:history")
 include(":feature:measure")
+include(":feature:history")
+include(":feature:debug-overlay")
+include(":testing:fixtures")
+include(":benchmark")
