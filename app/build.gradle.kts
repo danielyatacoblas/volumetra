@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.danielyatacoblas.volumetra"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             // Release ships arm64 only (NPU runtimes are arm64-only). Debug adds x86_64 for the emulator.
