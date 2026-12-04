@@ -71,14 +71,15 @@ fun TicketCard(
     top: @Composable ColumnScope.() -> Unit,
     bottom: @Composable ColumnScope.() -> Unit
 ) {
+    val colors = VolumetraTheme.colors
     Column(modifier.fillMaxWidth()) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(VColors.Graphite2, TicketTopShape)
+                .background(colors.surface, TicketTopShape)
                 .drawBehind {
                     drawLine(
-                        VColors.Line,
+                        colors.line,
                         Offset(NOTCH_PX * 1.6f, size.height - 1f),
                         Offset(size.width - NOTCH_PX * 1.6f, size.height - 1f),
                         strokeWidth = 3f,
@@ -91,7 +92,7 @@ fun TicketCard(
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(VColors.Graphite2, TicketBottomShape)
+                .background(colors.surface, TicketBottomShape)
                 .padding(start = VSpace.xl, end = VSpace.xl, top = VSpace.l, bottom = VSpace.xxl),
             content = bottom
         )

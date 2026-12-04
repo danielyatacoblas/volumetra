@@ -32,9 +32,9 @@ import io.github.danielyatacoblas.volumetra.designsystem.NumberStyle
 import io.github.danielyatacoblas.volumetra.designsystem.Overline
 import io.github.danielyatacoblas.volumetra.designsystem.PackageCard
 import io.github.danielyatacoblas.volumetra.designsystem.PrimaryButton
-import io.github.danielyatacoblas.volumetra.designsystem.VColors
 import io.github.danielyatacoblas.volumetra.designsystem.VFormat
 import io.github.danielyatacoblas.volumetra.designsystem.VSpace
+import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.feature.history.data.HistorySummary
 import io.github.danielyatacoblas.volumetra.feature.history.data.MeasureMode
 import io.github.danielyatacoblas.volumetra.feature.history.data.MeasurementRecord
@@ -63,8 +63,12 @@ fun HistoryScreen(
     ) {
         item {
             Column(Modifier.padding(bottom = VSpace.m), verticalArrangement = Arrangement.spacedBy(VSpace.m)) {
-                Overline("Paquetes medidos", color = VColors.Lime)
-                Text("Historial", style = MaterialTheme.typography.headlineLarge, color = VColors.TextPrimary)
+                Overline("Paquetes medidos", color = VolumetraTheme.colors.accent)
+                Text(
+                    "Historial",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = VolumetraTheme.colors.textPrimary
+                )
                 if (records.isNotEmpty()) SummaryRow(HistorySummary.of(records, lastExportMs))
                 PrimaryButton(
                     "Exportar CSV",
@@ -89,7 +93,7 @@ fun HistoryScreen(
                     DateFormat.SHORT
                 ).format(Date(record.timestampMs)),
                 status = if (exported) "Exportado" else "Pendiente",
-                statusColor = if (exported) VColors.TextSecondary else VColors.Lime,
+                statusColor = if (exported) VolumetraTheme.colors.textSecondary else VolumetraTheme.colors.accent,
                 thumbnail = thumb,
                 onClick = { onOpen(record.id) }
             )
@@ -111,7 +115,7 @@ private fun SummaryRow(summary: HistorySummary) {
 private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier) {
         Overline(label)
-        Text(value, style = NumberStyle.copy(fontSize = 17.sp), color = VColors.TextPrimary, maxLines = 1)
+        Text(value, style = NumberStyle.copy(fontSize = 17.sp), color = VolumetraTheme.colors.textPrimary, maxLines = 1)
     }
 }
 
@@ -123,11 +127,15 @@ private fun EmptyHistory(onLoadDemo: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(VSpace.m)
     ) {
         IsoBoxIllustration(Modifier.size(160.dp))
-        Text("Aún no hay paquetes", style = MaterialTheme.typography.titleLarge, color = VColors.TextPrimary)
+        Text(
+            "Aún no hay paquetes",
+            style = MaterialTheme.typography.titleLarge,
+            color = VolumetraTheme.colors.textPrimary
+        )
         Text(
             "Mide una caja y guárdala: aquí verás sus medidas, su peso volumétrico y si ya se exportó.",
             style = MaterialTheme.typography.bodyMedium,
-            color = VColors.TextSecondary
+            color = VolumetraTheme.colors.textSecondary
         )
         GhostButton("Cargar paquetes de ejemplo", onLoadDemo)
     }

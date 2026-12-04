@@ -36,10 +36,10 @@ import io.github.danielyatacoblas.volumetra.designsystem.Overline
 import io.github.danielyatacoblas.volumetra.designsystem.PrimaryButton
 import io.github.danielyatacoblas.volumetra.designsystem.StatusPill
 import io.github.danielyatacoblas.volumetra.designsystem.TicketCard
-import io.github.danielyatacoblas.volumetra.designsystem.VColors
 import io.github.danielyatacoblas.volumetra.designsystem.VFormat
 import io.github.danielyatacoblas.volumetra.designsystem.VRadius
 import io.github.danielyatacoblas.volumetra.designsystem.VSpace
+import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.feature.history.data.TicketData
 import java.text.DateFormat
 import java.util.Date
@@ -60,24 +60,32 @@ fun TicketScreen(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(VSpace.l).testTag("ticket"),
         verticalArrangement = Arrangement.spacedBy(VSpace.l)
     ) {
-        Overline("Resumen de medición", color = VColors.Lime)
+        Overline("Resumen de medición", color = VolumetraTheme.colors.accent)
         TicketCard(
             top = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("VOLUMETRA", style = MaterialTheme.typography.labelSmall, color = VColors.Lime)
-                        Text(ticket.code, style = NumberStyle.copy(fontSize = 20.sp), color = VColors.TextPrimary)
+                        Text(
+                            "VOLUMETRA",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = VolumetraTheme.colors.accent
+                        )
+                        Text(
+                            ticket.code,
+                            style = NumberStyle.copy(fontSize = 20.sp),
+                            color = VolumetraTheme.colors.textPrimary
+                        )
                     }
                     StatusPill(
                         if (exported) "Exportado" else "Pendiente",
-                        if (exported) VColors.TextSecondary else VColors.Lime
+                        if (exported) VolumetraTheme.colors.textSecondary else VolumetraTheme.colors.accent
                     )
                 }
                 Text(
                     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(r.timestampMs)) +
                         " · " + modeLabel(r.mode),
                     style = MaterialTheme.typography.bodySmall,
-                    color = VColors.TextSecondary,
+                    color = VolumetraTheme.colors.textSecondary,
                     modifier = Modifier.padding(top = VSpace.xxs, bottom = VSpace.m)
                 )
                 val photo = rememberPhoto(r.photoPath)
@@ -111,7 +119,7 @@ fun TicketScreen(
                 Text(
                     "Se cobra el mayor entre peso real y volumétrico.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = VColors.TextTertiary,
+                    color = VolumetraTheme.colors.textTertiary,
                     modifier = Modifier.padding(top = VSpace.m)
                 )
                 r.accelerator?.let {
@@ -122,7 +130,7 @@ fun TicketScreen(
                             } ?: ""
                             ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = VColors.TextTertiary
+                        color = VolumetraTheme.colors.textTertiary
                     )
                 }
             }

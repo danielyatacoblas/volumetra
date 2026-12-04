@@ -18,9 +18,9 @@ import androidx.compose.ui.unit.sp
 import io.github.danielyatacoblas.volumetra.designsystem.GlassPanel
 import io.github.danielyatacoblas.volumetra.designsystem.Overline
 import io.github.danielyatacoblas.volumetra.designsystem.SegmentedChips
-import io.github.danielyatacoblas.volumetra.designsystem.VColors
 import io.github.danielyatacoblas.volumetra.designsystem.VRadius
 import io.github.danielyatacoblas.volumetra.designsystem.VSpace
+import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
 import io.github.danielyatacoblas.volumetra.inference.Accelerator
 import io.github.danielyatacoblas.volumetra.inference.Attempt
 import io.github.danielyatacoblas.volumetra.perf.PerfSnapshot
@@ -41,20 +41,25 @@ fun DebugOverlay(
     modifier: Modifier = Modifier
 ) {
     val mono =
-        TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp, color = VColors.TextPrimary)
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+            lineHeight = 15.sp,
+            color = VolumetraTheme.colors.textPrimary
+        )
     GlassPanel(
         modifier.padding(top = VSpace.s).fillMaxWidth().testTag("debug-overlay"),
         radius = VRadius.m,
         strong = true
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(VSpace.xs)) {
-            Overline("Rendimiento", color = VColors.Lime)
+            Overline("Rendimiento", color = VolumetraTheme.colors.accent)
             DebugFormat.lines(perf, attempts, modelStatus, droppedFrames).forEach { Text(it, style = mono) }
             Row(Modifier.padding(top = VSpace.xs), verticalAlignment = Alignment.CenterVertically) {
                 val options: List<Accelerator?> = listOf(null) + Accelerator.entries
                 SegmentedChips(options, forcedAccelerator, { it?.name ?: "Auto" }, onForceAccelerator)
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onExportSession) { Text("CSV", color = VColors.Lime) }
+                TextButton(onClick = onExportSession) { Text("CSV", color = VolumetraTheme.colors.accent) }
             }
         }
     }
