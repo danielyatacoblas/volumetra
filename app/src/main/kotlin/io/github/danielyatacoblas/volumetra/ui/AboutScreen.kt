@@ -56,6 +56,10 @@ fun AboutScreen() {
                 }
             }
         }
-        Text("Código: MIT · danielyatacoblas", style = MaterialTheme.typography.labelMedium, color = VColors.TextTertiary)
+        Text(
+            "Código: MIT · danielyatacoblas",
+            style = MaterialTheme.typography.labelMedium,
+            color = VColors.TextTertiary
+        )
     }
 }
