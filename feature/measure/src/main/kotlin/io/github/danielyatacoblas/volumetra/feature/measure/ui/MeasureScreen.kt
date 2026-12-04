@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.danielyatacoblas.volumetra.designsystem.GhostButton
 import io.github.danielyatacoblas.volumetra.designsystem.GlassPanel
@@ -48,17 +49,19 @@ import io.github.danielyatacoblas.volumetra.designsystem.VSpace
 import io.github.danielyatacoblas.volumetra.designsystem.VolumeChip
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraDarkSurface
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
+import io.github.danielyatacoblas.volumetra.designsystem.currentLocale
 import io.github.danielyatacoblas.volumetra.feature.debugoverlay.DebugOverlay
+import io.github.danielyatacoblas.volumetra.feature.debugoverlay.rememberDebugStrings
 import io.github.danielyatacoblas.volumetra.feature.measure.Guidance
 import io.github.danielyatacoblas.volumetra.feature.measure.ManualCornerSolver
 import io.github.danielyatacoblas.volumetra.feature.measure.MeasureUiState
+import io.github.danielyatacoblas.volumetra.feature.measure.R
 import io.github.danielyatacoblas.volumetra.feature.measure.ReferenceFlow
 import io.github.danielyatacoblas.volumetra.frames.FrameSourceKind
 import io.github.danielyatacoblas.volumetra.inference.Accelerator
 import io.github.danielyatacoblas.volumetra.perf.GovernorMode
 import io.github.danielyatacoblas.volumetra.spatial.BoxDimensions
 import io.github.danielyatacoblas.volumetra.spatial.Vec2
-import java.util.Locale
 
 /** Callbacks from the measure screen to its host. */
 interface MeasureActions {
@@ -189,11 +192,17 @@ private fun MeasureScreenContent(
             val prompt = when (tapMode) {
                 TapMode.NONE -> null
 
-                TapMode.AR_CORNERS ->
-                    "Toca esquina ${taps.size + 1} de ${ManualCornerSolver.TAPS_NEEDED}" +
-                        if (taps.size == ManualCornerSolver.TAPS_NEEDED - 1) " · arista superior" else " · base"
+                TapMode.AR_CORNERS -> stringResource(
+                    if (taps.size == ManualCornerSolver.TAPS_NEEDED - 1) {
+                        R.string.measure_tap_corner_top
+                    } else {
+                        R.string.measure_tap_corner_base
+                    },
+                    taps.size + 1,
+                    ManualCornerSolver.TAPS_NEEDED
+                )
 
-                TapMode.REFERENCE -> referenceStep.prompt
+                TapMode.REFERENCE -> stringResource(referenceStep.promptRes())
             }
             ResultPanel(
                 state = state,
@@ -213,26 +222,34 @@ private fun MeasureScreenContent(
 @Composable
 private fun ColumnScope.Hud(state: MeasureUiState, onToggleDebug: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        HudChip(modeLabel(state.kind), dot = VolumetraTheme.colors.accent, modifier = Modifier.testTag("mode-chip"))
+        HudChip(
+            stringResource(modeLabelRes(state.kind)),
+            dot = VolumetraTheme.colors.accent,
+            modifier = Modifier.testTag("mode-chip")
+        )
         Spacer(Modifier.weight(1f))
         val mode = state.governor?.mode ?: GovernorMode.NORMAL
-        val (label, color) = when (mode) {
-            GovernorMode.NORMAL -> "Normal" to VolumetraTheme.colors.accent
-            GovernorMode.SAVER -> "Ahorro" to VolumetraTheme.colors.amber
-            GovernorMode.CRITICAL -> "Crítico" to VolumetraTheme.colors.red
+        val color = when (mode) {
+            GovernorMode.NORMAL -> VolumetraTheme.colors.accent
+            GovernorMode.SAVER -> VolumetraTheme.colors.amber
+            GovernorMode.CRITICAL -> VolumetraTheme.colors.red
         }
         val acc = state.perf.accelerator ?: "—"
-        val fps = String.format(Locale.ROOT, "%.0f fps", state.perf.fps)
+        val fps = String.format(currentLocale(), "%.0f", state.perf.fps)
         HudChip(
-            "$label · $acc · $fps",
+            stringResource(R.string.measure_hud_status, stringResource(mode.labelRes()), acc, fps),
             dot = color,
             modifier = Modifier.testTag("thermal-chip").clickable(onClick = onToggleDebug)
         )
     }
     val reductions = state.governor?.reductions.orEmpty()
     if (reductions.isNotEmpty()) {
+        val strings = rememberDebugStrings()
         Text(
-            "Bajó: " + reductions.joinToString(" · "),
+            strings.format(
+                strings.reduced,
+                reductions.joinToString(" · ") { strings.reductions.text(it, strings.locale) }
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = VolumetraTheme.colors.amber,
             modifier = Modifier.padding(top = VSpace.xs).align(Alignment.End)
@@ -253,9 +270,14 @@ private fun ResultPanel(
         Column(verticalArrangement = Arrangement.spacedBy(VSpace.m)) {
             val (text, color) = when {
                 prompt != null -> prompt to VolumetraTheme.colors.accent
-                state.guidance == Guidance.READY -> state.guidance.message to VolumetraTheme.colors.accent
-                state.guidance == Guidance.THERMAL_PAUSE -> state.guidance.message to VolumetraTheme.colors.red
-                else -> state.guidance.message to VolumetraTheme.colors.amber
+
+                state.guidance == Guidance.READY ->
+                    stringResource(state.guidance.textRes()) to VolumetraTheme.colors.accent
+
+                state.guidance == Guidance.THERMAL_PAUSE ->
+                    stringResource(state.guidance.textRes()) to VolumetraTheme.colors.red
+
+                else -> stringResource(state.guidance.textRes()) to VolumetraTheme.colors.amber
             }
             StatusPill(text, color, Modifier.testTag("guidance"))
             val d = state.dimensions
@@ -270,12 +292,12 @@ private fun ResultPanel(
                         IsoBoxIllustration(Modifier.size(56.dp), progress = 1f, showLabels = false)
                         Column {
                             Text(
-                                "Apunta a una caja",
+                                stringResource(R.string.measure_point_at_box),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = VolumetraTheme.colors.textPrimary
                             )
                             Text(
-                                "Incluye un poco de suelo alrededor",
+                                stringResource(R.string.measure_include_floor),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = VolumetraTheme.colors.textSecondary
                             )
@@ -287,7 +309,7 @@ private fun ResultPanel(
                 SegmentedChips(DIVISORS, state.divisor, VFormat::divisor, actions::onDivisorChange)
                 Spacer(Modifier.weight(1f))
                 val confidence = if (state.dimensions != null) {
-                    String.format(Locale.ROOT, "%.0f %% conf.", state.confidence * PERCENT)
+                    stringResource(R.string.measure_confidence, VFormat.percent(state.confidence, currentLocale()))
                 } else {
                     ""
                 }
@@ -298,20 +320,21 @@ private fun ResultPanel(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(VSpace.s)) {
-                PrimaryButton("Guardar", actions::onSave, Modifier.weight(1f), enabled = state.dimensions != null)
-                GhostButton(if (manualActive) "Cancelar" else "Ajustar", onManual)
-                GhostButton(if (state.frozen) "Reanudar" else "Congelar", onFreeze)
+                PrimaryButton(
+                    stringResource(R.string.measure_save),
+                    actions::onSave,
+                    Modifier.weight(1f),
+                    enabled = state.dimensions != null
+                )
+                GhostButton(
+                    stringResource(if (manualActive) R.string.measure_cancel else R.string.measure_adjust),
+                    onManual
+                )
+                GhostButton(
+                    stringResource(if (state.frozen) R.string.measure_resume else R.string.measure_freeze),
+                    onFreeze
+                )
             }
         }
     }
 }
-
-private fun modeLabel(kind: FrameSourceKind?): String = when (kind) {
-    FrameSourceKind.ARCORE_DEPTH -> "AR · Depth"
-    FrameSourceKind.ARCORE_PLANE -> "AR · Plano"
-    FrameSourceKind.CAMERAX -> "Cámara · Tarjeta ID-1"
-    FrameSourceKind.SYNTHETIC -> "Demo"
-    null -> "Iniciando"
-}
-
-private const val PERCENT = 100.0

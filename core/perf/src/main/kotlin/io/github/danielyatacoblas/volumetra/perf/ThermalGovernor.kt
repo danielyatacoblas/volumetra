@@ -5,44 +5,63 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Governor output. [reductions] are Spanish UI strings relative to the NORMAL policy;
- * [changed] is true only when [level] differs from the previous decision.
+ * Governor output. [reductions] list what changed relative to the NORMAL policy (the UI
+ * turns them into localized text); [changed] is true only when [level] differs from the
+ * previous decision.
  */
 data class GovernorDecision(
     val mode: GovernorMode,
     val level: ThermalStatus,
     val policy: PipelinePolicy,
-    val reductions: List<String>,
+    val reductions: List<Reduction>,
     val changed: Boolean
 ) {
     companion object {
-        /** Human-readable differences of [policy] vs [normal]; a paused policy yields only "Inferencia pausada". */
-        fun reductions(normal: PipelinePolicy, policy: PipelinePolicy): List<String> {
-            if (policy.paused) return listOf("Inferencia pausada")
-            val out = mutableListOf<String>()
+        /** Differences of [policy] vs [normal]; a paused policy yields only [Reduction.Paused]. */
+        fun reductions(normal: PipelinePolicy, policy: PipelinePolicy): List<Reduction> {
+            if (policy.paused) return listOf(Reduction.Paused)
+            val out = mutableListOf<Reduction>()
             if (policy.targetFps != normal.targetFps) {
-                out += "FPS ${normal.targetFps}→${policy.targetFps}"
+                out += Reduction.Fps(normal.targetFps, policy.targetFps)
             }
             if (policy.inferEveryNFrames != normal.inferEveryNFrames) {
-                out += "Inferencia cada ${policy.inferEveryNFrames} frames"
+                out += Reduction.InferEvery(policy.inferEveryNFrames)
             }
             if (policy.resolution != normal.resolution) {
-                val from = normal.resolution
-                val to = policy.resolution
-                out += "Resolución ${from.width}×${from.height}→${to.width}×${to.height}"
+                out += Reduction.Resolution(normal.resolution, policy.resolution)
             }
             if (policy.inputSize != normal.inputSize) {
-                out += "Entrada ${normal.inputSize}→${policy.inputSize} px"
+                out += Reduction.InputSize(normal.inputSize, policy.inputSize)
             }
             if (policy.modelTier != normal.modelTier) {
-                out += "Modelo ${normal.modelTier.name}→${policy.modelTier.name}"
+                out += Reduction.Model(normal.modelTier, policy.modelTier)
             }
             if (policy.preferPowerEfficiency && !normal.preferPowerEfficiency) {
-                out += "Eficiencia energética (ADPF)"
+                out += Reduction.PowerEfficiency
             }
             return out
         }
     }
+}
+
+/** One thing the governor lowered. Pure data: text is produced by the UI from string resources. */
+sealed interface Reduction {
+    /** Inference paused (the last measurement stays frozen). */
+    data object Paused : Reduction
+
+    data class Fps(val from: Int, val to: Int) : Reduction
+
+    /** Inference runs once every [frames] frames. */
+    data class InferEvery(val frames: Int) : Reduction
+
+    data class Resolution(val from: AnalysisResolution, val to: AnalysisResolution) : Reduction
+
+    data class InputSize(val from: Int, val to: Int) : Reduction
+
+    data class Model(val from: ModelTier, val to: ModelTier) : Reduction
+
+    /** ADPF power-efficiency hint enabled. */
+    data object PowerEfficiency : Reduction
 }
 
 /**

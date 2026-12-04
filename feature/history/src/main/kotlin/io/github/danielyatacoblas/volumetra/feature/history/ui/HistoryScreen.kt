@@ -1,6 +1,7 @@
 package io.github.danielyatacoblas.volumetra.feature.history.ui
 
 import android.graphics.BitmapFactory
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.danielyatacoblas.volumetra.designsystem.GhostButton
@@ -35,11 +37,14 @@ import io.github.danielyatacoblas.volumetra.designsystem.PrimaryButton
 import io.github.danielyatacoblas.volumetra.designsystem.VFormat
 import io.github.danielyatacoblas.volumetra.designsystem.VSpace
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
+import io.github.danielyatacoblas.volumetra.designsystem.currentLocale
+import io.github.danielyatacoblas.volumetra.feature.history.R
 import io.github.danielyatacoblas.volumetra.feature.history.data.HistorySummary
 import io.github.danielyatacoblas.volumetra.feature.history.data.MeasureMode
 import io.github.danielyatacoblas.volumetra.feature.history.data.MeasurementRecord
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -56,6 +61,7 @@ fun HistoryScreen(
     onLoadDemo: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val locale = currentLocale()
     LazyColumn(
         modifier.fillMaxSize().testTag("history-list"),
         contentPadding = PaddingValues(VSpace.l),
@@ -63,15 +69,15 @@ fun HistoryScreen(
     ) {
         item {
             Column(Modifier.padding(bottom = VSpace.m), verticalArrangement = Arrangement.spacedBy(VSpace.m)) {
-                Overline("Paquetes medidos", color = VolumetraTheme.colors.accent)
+                Overline(stringResource(R.string.history_overline), color = VolumetraTheme.colors.accent)
                 Text(
-                    "Historial",
+                    stringResource(R.string.history_title),
                     style = MaterialTheme.typography.headlineLarge,
                     color = VolumetraTheme.colors.textPrimary
                 )
                 if (records.isNotEmpty()) SummaryRow(HistorySummary.of(records, lastExportMs))
                 PrimaryButton(
-                    "Exportar CSV",
+                    stringResource(R.string.history_export_csv),
                     onExportCsv,
                     Modifier.fillMaxWidth(),
                     enabled = records.isNotEmpty()
@@ -85,14 +91,22 @@ fun HistoryScreen(
             val thumb = rememberThumbnail(record.photoPath)
             val exported = record.timestampMs <= lastExportMs
             PackageCard(
-                title = "#" + record.id.take(SHORT_ID).uppercase() + " · " + modeLabel(record.mode),
-                dims = VFormat.dims(record.lengthCm, record.widthCm, record.heightCm) + " cm",
-                volumetricKg = VFormat.kg(record.volumetricKg) + " vol.",
-                subtitle = DateFormat.getDateTimeInstance(
-                    DateFormat.SHORT,
-                    DateFormat.SHORT
-                ).format(Date(record.timestampMs)),
-                status = if (exported) "Exportado" else "Pendiente",
+                title = stringResource(
+                    R.string.history_card_title,
+                    record.id.take(SHORT_ID).uppercase(Locale.ROOT),
+                    stringResource(modeLabelRes(record.mode))
+                ),
+                dims = stringResource(
+                    R.string.history_value_cm,
+                    VFormat.dims(record.lengthCm, record.widthCm, record.heightCm, locale)
+                ),
+                volumetricKg = stringResource(
+                    R.string.history_volumetric_short,
+                    VFormat.kg(record.volumetricKg, locale)
+                ),
+                subtitle = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale)
+                    .format(Date(record.timestampMs)),
+                status = stringResource(exportStatusRes(exported)),
                 statusColor = if (exported) VolumetraTheme.colors.textSecondary else VolumetraTheme.colors.accent,
                 thumbnail = thumb,
                 onClick = { onOpen(record.id) }
@@ -103,11 +117,20 @@ fun HistoryScreen(
 
 @Composable
 private fun SummaryRow(summary: HistorySummary) {
+    val locale = currentLocale()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(VSpace.l)) {
-        Stat("Paquetes", summary.count.toString(), Modifier.weight(1f))
-        Stat("Volumen", VFormat.volume(summary.totalVolumeCm3), Modifier.weight(1f))
-        Stat("Peso vol.", VFormat.kg(summary.totalVolumetricKg), Modifier.weight(1f))
-        Stat("Pendientes", summary.pending.toString(), Modifier.weight(1f))
+        Stat(stringResource(R.string.history_stat_parcels), "%d".format(locale, summary.count), Modifier.weight(1f))
+        Stat(
+            stringResource(R.string.history_stat_volume),
+            VFormat.volume(summary.totalVolumeCm3, locale),
+            Modifier.weight(1f)
+        )
+        Stat(
+            stringResource(R.string.history_stat_volumetric),
+            VFormat.kg(summary.totalVolumetricKg, locale),
+            Modifier.weight(1f)
+        )
+        Stat(stringResource(R.string.history_stat_pending), "%d".format(locale, summary.pending), Modifier.weight(1f))
     }
 }
 
@@ -128,16 +151,16 @@ private fun EmptyHistory(onLoadDemo: () -> Unit) {
     ) {
         IsoBoxIllustration(Modifier.size(160.dp))
         Text(
-            "Aún no hay paquetes",
+            stringResource(R.string.history_empty_title),
             style = MaterialTheme.typography.titleLarge,
             color = VolumetraTheme.colors.textPrimary
         )
         Text(
-            "Mide una caja y guárdala: aquí verás sus medidas, su peso volumétrico y si ya se exportó.",
+            stringResource(R.string.history_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = VolumetraTheme.colors.textSecondary
         )
-        GhostButton("Cargar paquetes de ejemplo", onLoadDemo)
+        GhostButton(stringResource(R.string.history_load_demo), onLoadDemo)
     }
 }
 
@@ -159,13 +182,19 @@ private fun rememberThumbnail(path: String?): ImageBitmap? {
     return bitmap
 }
 
-/** Short Spanish label for a measuring mode. */
-fun modeLabel(mode: MeasureMode): String = when (mode) {
-    MeasureMode.AR_DEPTH -> "AR depth"
-    MeasureMode.AR_PLANE -> "Manual"
-    MeasureMode.REFERENCE_CARD -> "Tarjeta"
-    MeasureMode.DEMO -> "Demo"
+/** Short localized label for a measuring mode. */
+@StringRes
+fun modeLabelRes(mode: MeasureMode): Int = when (mode) {
+    MeasureMode.AR_DEPTH -> R.string.history_mode_ar_depth
+    MeasureMode.AR_PLANE -> R.string.history_mode_manual
+    MeasureMode.REFERENCE_CARD -> R.string.history_mode_card
+    MeasureMode.DEMO -> R.string.history_mode_demo
 }
 
 private const val THUMB_SAMPLE = 2
 private const val SHORT_ID = 6
+
+/** "Exported" or "Pending" for a record or ticket. */
+@StringRes
+internal fun exportStatusRes(exported: Boolean): Int =
+    if (exported) R.string.history_status_exported else R.string.history_status_pending

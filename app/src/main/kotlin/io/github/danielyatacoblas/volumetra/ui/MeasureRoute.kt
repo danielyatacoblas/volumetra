@@ -18,11 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.danielyatacoblas.volumetra.R
 import io.github.danielyatacoblas.volumetra.feature.measure.ui.MeasureActions
 import io.github.danielyatacoblas.volumetra.feature.measure.ui.MeasureScreen
 import io.github.danielyatacoblas.volumetra.frames.ArCoreFrameSource
@@ -39,6 +42,7 @@ fun MeasureRoute(kind: FrameSourceKind, onSaved: (String) -> Unit) {
     val vm: MeasureViewModel = viewModel(key = kind.name) { MeasureViewModel(app, kind) }
     val state by vm.state.collectAsState()
     val forced by vm.forcedAccelerator.collectAsState()
+    val sessionFile = stringResource(R.string.export_session_file)
 
     val actions = remember(vm) {
         object : MeasureActions {
@@ -55,7 +59,7 @@ fun MeasureRoute(kind: FrameSourceKind, onSaved: (String) -> Unit) {
                     app.cacheDir.resolve("exports").apply {
                         mkdirs()
                     },
-                    "volumetra-sesion.csv",
+                    sessionFile,
                     vm.sessionCsv()
                 )
             }
@@ -75,6 +79,7 @@ fun MeasureRoute(kind: FrameSourceKind, onSaved: (String) -> Unit) {
 private fun ArPreview(source: ArCoreFrameSource) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val context = LocalContext.current
+    val resources = LocalResources.current
     val view = remember {
         GLSurfaceView(context).apply {
             preserveEGLContextOnPause = true
@@ -91,7 +96,10 @@ private fun ArPreview(source: ArCoreFrameSource) {
                     source.open()
                     source.resume()
                     view.onResume()
-                }.onFailure { Toast.makeText(context, "ARCore: ${it.message}", Toast.LENGTH_LONG).show() }
+                }.onFailure {
+                    Toast.makeText(context, resources.getString(R.string.arcore_error, it.message), Toast.LENGTH_LONG)
+                        .show()
+                }
 
                 Lifecycle.Event.ON_PAUSE -> {
                     view.onPause()
@@ -129,7 +137,7 @@ private fun SyntheticPreview(vm: MeasureViewModel) {
     // The synthetic image has the view's aspect ratio region mapped 1:1 (imageToView = identity), so stretch it.
     Image(
         bitmap,
-        contentDescription = "Escena sintética",
+        contentDescription = stringResource(R.string.synthetic_scene),
         contentScale = ContentScale.FillBounds,
         modifier = Modifier.fillMaxSize()
     )

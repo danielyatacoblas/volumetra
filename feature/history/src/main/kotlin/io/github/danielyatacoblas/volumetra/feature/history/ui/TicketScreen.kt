@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.danielyatacoblas.volumetra.designsystem.GhostButton
@@ -40,6 +41,8 @@ import io.github.danielyatacoblas.volumetra.designsystem.VFormat
 import io.github.danielyatacoblas.volumetra.designsystem.VRadius
 import io.github.danielyatacoblas.volumetra.designsystem.VSpace
 import io.github.danielyatacoblas.volumetra.designsystem.VolumetraTheme
+import io.github.danielyatacoblas.volumetra.designsystem.currentLocale
+import io.github.danielyatacoblas.volumetra.feature.history.R
 import io.github.danielyatacoblas.volumetra.feature.history.data.TicketData
 import java.text.DateFormat
 import java.util.Date
@@ -56,17 +59,18 @@ fun TicketScreen(
     modifier: Modifier = Modifier
 ) {
     val r = ticket.record
+    val locale = currentLocale()
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(VSpace.l).testTag("ticket"),
         verticalArrangement = Arrangement.spacedBy(VSpace.l)
     ) {
-        Overline("Resumen de medición", color = VolumetraTheme.colors.accent)
+        Overline(stringResource(R.string.ticket_overline), color = VolumetraTheme.colors.accent)
         TicketCard(
             top = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "VOLUMETRA",
+                            stringResource(R.string.ticket_brand),
                             style = MaterialTheme.typography.labelSmall,
                             color = VolumetraTheme.colors.accent
                         )
@@ -77,13 +81,17 @@ fun TicketScreen(
                         )
                     }
                     StatusPill(
-                        if (exported) "Exportado" else "Pendiente",
+                        stringResource(exportStatusRes(exported)),
                         if (exported) VolumetraTheme.colors.textSecondary else VolumetraTheme.colors.accent
                     )
                 }
                 Text(
-                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(r.timestampMs)) +
-                        " · " + modeLabel(r.mode),
+                    stringResource(
+                        R.string.ticket_date_mode,
+                        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
+                            .format(Date(r.timestampMs)),
+                        stringResource(modeLabelRes(r.mode))
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = VolumetraTheme.colors.textSecondary,
                     modifier = Modifier.padding(top = VSpace.xxs, bottom = VSpace.m)
@@ -92,43 +100,49 @@ fun TicketScreen(
                 if (photo != null) {
                     Image(
                         photo,
-                        contentDescription = "Foto del paquete",
+                        contentDescription = stringResource(R.string.ticket_photo),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(VRadius.m))
                     )
                 }
                 Column(Modifier.padding(top = VSpace.m), verticalArrangement = Arrangement.spacedBy(VSpace.s)) {
-                    MetricRow("Largo", VFormat.cm(r.lengthCm) + " cm")
-                    MetricRow("Ancho", VFormat.cm(r.widthCm) + " cm")
-                    MetricRow("Alto", VFormat.cm(r.heightCm) + " cm")
-                    MetricRow("Volumen", VFormat.volume(r.volumeCm3))
+                    MetricRow(
+                        stringResource(R.string.ticket_length),
+                        stringResource(R.string.history_value_cm, VFormat.cm(r.lengthCm, locale))
+                    )
+                    MetricRow(
+                        stringResource(R.string.ticket_width),
+                        stringResource(R.string.history_value_cm, VFormat.cm(r.widthCm, locale))
+                    )
+                    MetricRow(
+                        stringResource(R.string.ticket_height),
+                        stringResource(R.string.history_value_cm, VFormat.cm(r.heightCm, locale))
+                    )
+                    MetricRow(stringResource(R.string.ticket_volume), VFormat.volume(r.volumeCm3, locale))
                 }
             },
             bottom = {
-                Overline("Peso volumétrico")
+                Overline(stringResource(R.string.ticket_volumetric_weight))
                 Column(Modifier.padding(top = VSpace.s), verticalArrangement = Arrangement.spacedBy(VSpace.s)) {
                     ticket.volumetricByDivisor.forEach { (divisor, kg) ->
                         MetricRow(
-                            "Divisor ${VFormat.divisor(divisor)}",
-                            VFormat.kg(kg),
+                            stringResource(R.string.ticket_divisor, VFormat.divisor(divisor)),
+                            VFormat.kg(kg, locale),
                             emphasize =
                                 divisor == r.divisor
                         )
                     }
                 }
                 Text(
-                    "Se cobra el mayor entre peso real y volumétrico.",
+                    stringResource(R.string.ticket_billing_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = VolumetraTheme.colors.textTertiary,
                     modifier = Modifier.padding(top = VSpace.m)
                 )
                 r.accelerator?.let {
                     Text(
-                        "Medido en el teléfono · acelerador $it" + (
-                            r.thermalStatus?.let { t ->
-                                " · térmica $t"
-                            } ?: ""
-                            ),
+                        r.thermalStatus?.let { t -> stringResource(R.string.ticket_measured_on_device_thermal, it, t) }
+                            ?: stringResource(R.string.ticket_measured_on_device, it),
                         style = MaterialTheme.typography.bodySmall,
                         color = VolumetraTheme.colors.textTertiary
                     )
@@ -136,8 +150,8 @@ fun TicketScreen(
             }
         )
         Row(horizontalArrangement = Arrangement.spacedBy(VSpace.s)) {
-            PrimaryButton("Compartir CSV", onShare, Modifier.weight(1f))
-            GhostButton("Nueva medición", onNewMeasurement)
+            PrimaryButton(stringResource(R.string.ticket_share_csv), onShare, Modifier.weight(1f))
+            GhostButton(stringResource(R.string.ticket_new_measurement), onNewMeasurement)
         }
     }
 }

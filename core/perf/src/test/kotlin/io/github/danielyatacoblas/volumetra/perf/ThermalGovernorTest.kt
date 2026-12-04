@@ -121,19 +121,19 @@ class ThermalGovernorTest {
     @Test
     fun moderateReductionsText() {
         assertThat(at(0.0, ThermalStatus.MODERATE).reductions)
-            .containsExactly("FPS 30→15", "Inferencia cada 2 frames")
+            .containsExactly(Reduction.Fps(30, 15), Reduction.InferEvery(2))
             .inOrder()
     }
 
     @Test
     fun severeReductionsTextOnApi35() {
         assertThat(at(0.0, ThermalStatus.SEVERE).reductions).containsExactly(
-            "FPS 30→15",
-            "Inferencia cada 2 frames",
-            "Resolución 640×480→320×240",
-            "Entrada 320→256 px",
-            "Modelo FULL→LITE",
-            "Eficiencia energética (ADPF)"
+            Reduction.Fps(30, 15),
+            Reduction.InferEvery(2),
+            Reduction.Resolution(AnalysisResolution.HIGH, AnalysisResolution.LOW),
+            Reduction.InputSize(320, 256),
+            Reduction.Model(ModelTier.FULL, ModelTier.LITE),
+            Reduction.PowerEfficiency
         ).inOrder()
     }
 
@@ -142,13 +142,13 @@ class ThermalGovernorTest {
         val old = ThermalGovernor(clock, sdkInt = 33)
         val d = old.onReading(ThermalReading(ThermalStatus.SEVERE))
         assertThat(d.policy.preferPowerEfficiency).isFalse()
-        assertThat(d.reductions).doesNotContain("Eficiencia energética (ADPF)")
+        assertThat(d.reductions).doesNotContain(Reduction.PowerEfficiency)
         assertThat(d.reductions).hasSize(5)
     }
 
     @Test
     fun criticalReductionIsPause() {
-        assertThat(at(0.0, ThermalStatus.CRITICAL).reductions).containsExactly("Inferencia pausada")
+        assertThat(at(0.0, ThermalStatus.CRITICAL).reductions).containsExactly(Reduction.Paused)
     }
 
     @Test

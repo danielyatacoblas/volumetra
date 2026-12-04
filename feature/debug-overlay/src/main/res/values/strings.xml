@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_title">Performance</string>
+    <string name="debug_auto">Auto</string>
+    <string name="debug_export_csv">CSV</string>
+    <string name="debug_fps_line">FPS %1$s · dropped %2$d</string>
+    <string name="debug_accelerator">Accelerator: %1$s</string>
+    <string name="debug_chain">Chain: %1$s</string>
+    <string name="debug_thermal_unknown">Thermal: —</string>
+    <string name="debug_thermal">Thermal: %1$s · headroom(10 s) %2$s · mode %3$s</string>
+    <string name="debug_not_available">n/a</string>
+    <string name="debug_reduced">Reduced: %1$s</string>
+
+    <string name="debug_reduction_paused">Inference paused</string>
+    <string name="debug_reduction_fps">FPS %1$d→%2$d</string>
+    <plurals name="debug_reduction_infer_every">
+        <item quantity="one">Inference every frame</item>
+        <item quantity="other">Inference every %d frames</item>
+    </plurals>
+    <string name="debug_reduction_resolution">Resolution %1$s→%2$s</string>
+    <string name="debug_reduction_input">Input %1$d→%2$d px</string>
+    <string name="debug_reduction_model">Model %1$s→%2$s</string>
+    <string name="debug_reduction_power">Power efficiency (ADPF)</string>
+
+    <string name="debug_model_not_loaded">Model not loaded</string>
+    <string name="debug_model_missing">Model not installed (%1$s): measuring with the centre reticle</string>
+    <string name="debug_model_no_spec">no spec</string>
+    <string name="debug_model_loaded">%1$s on %2$s</string>
+    <string name="debug_model_failed">Could not load the model: %1$s</string>
+</resources>

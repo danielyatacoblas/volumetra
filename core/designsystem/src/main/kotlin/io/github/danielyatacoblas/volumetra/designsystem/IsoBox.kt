@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -16,7 +17,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Brand illustration: an isometric parcel with lime dimension lines (L, A, H).
+ * Brand illustration: an isometric parcel with lime dimension lines (length, width, height).
  * [progress] 0..1 draws the dimension lines in, for onboarding and empty states.
  */
 @Composable
@@ -28,6 +29,9 @@ fun IsoBoxIllustration(
 ) {
     val measurer = rememberTextMeasurer()
     val colors = VolumetraTheme.colors
+    val lengthTag = stringResource(R.string.ds_dim_length_short)
+    val widthTag = stringResource(R.string.ds_dim_width_short)
+    val heightTag = stringResource(R.string.ds_dim_height_short)
     val labelStyle = TextStyle(color = colors.accent, fontSize = 13.sp, fontFamily = DisplayFamily)
     Canvas(modifier) {
         val u = size.minDimension / 10f
@@ -55,7 +59,7 @@ fun IsoBoxIllustration(
         val dimL = listOf(p(0f, 0f, w) + az.norm() * gap, p(l, 0f, w) + az.norm() * gap)
         val dimW = listOf(p(l, 0f, w) + ax.norm() * gap, p(l, 0f, 0f) + ax.norm() * gap)
         val dimH = listOf(p(0f, 0f, w) + (-ax).norm() * gap, p(0f, h, w) + (-ax).norm() * gap)
-        val parts = listOf(dimL to "L", dimW to "A", dimH to "H")
+        val parts = listOf(dimL to lengthTag, dimW to widthTag, dimH to heightTag)
         parts.forEachIndexed { i, (seg, label) ->
             val local = ((progress * parts.size) - i).coerceIn(0f, 1f)
             if (local <= 0f) return@forEachIndexed

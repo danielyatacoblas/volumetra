@@ -10,6 +10,7 @@ import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
+import java.util.regex.Pattern
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,15 +49,19 @@ class VolumetraBenchmarks {
             startActivityAndWait()
         }
     ) {
-        device.findObject(By.text("Saltar"))?.click()
-        device.wait(Until.hasObject(By.text("Ver demo")), RESULT_TIMEOUT_MS)
-        device.findObject(By.text("Ver demo"))?.click()
-        device.wait(Until.hasObject(By.text("Medida estable")), RESULT_TIMEOUT_MS)
+        // The app is in English or Spanish (per-app language): match either wording.
+        device.findObject(By.text(SKIP))?.click()
+        device.wait(Until.hasObject(By.text(DEMO)), RESULT_TIMEOUT_MS)
+        device.findObject(By.text(DEMO))?.click()
+        device.wait(Until.hasObject(By.text(STABLE)), RESULT_TIMEOUT_MS)
         Thread.sleep(MEASURE_MS)
     }
 
     private companion object {
         const val TARGET = "io.github.danielyatacoblas.volumetra"
+        val SKIP: Pattern = Pattern.compile("Skip|Saltar")
+        val DEMO: Pattern = Pattern.compile("See demo|Ver demo")
+        val STABLE: Pattern = Pattern.compile("Stable measurement|Medida estable")
         const val STARTUP_ITERATIONS = 5
         const val MEASURE_ITERATIONS = 3
         const val RESULT_TIMEOUT_MS = 20_000L

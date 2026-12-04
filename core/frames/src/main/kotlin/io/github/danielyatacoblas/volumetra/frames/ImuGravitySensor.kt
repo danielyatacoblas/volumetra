@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/** IMU path used for gravity. The UI maps it to localized text. */
+enum class ImuMode { FUSED_ROTATION_VECTOR, COMPLEMENTARY_FILTER, ACCELEROMETER_ONLY, NONE }
+
 /**
  * Gravity direction in device coordinates.
  *
@@ -32,11 +35,11 @@ class ImuGravitySensor(context: Context) : SensorEventListener {
     val gravity: StateFlow<Vec3?> = _gravity.asStateFlow()
 
     /** Which IMU path is active; shown on the device check screen. */
-    val mode: String = when {
-        fused != null -> "Vector de rotación fusionado"
-        accel != null && gyro != null -> "Filtro complementario propio"
-        accel != null -> "Solo acelerómetro"
-        else -> "Sin IMU"
+    val mode: ImuMode = when {
+        fused != null -> ImuMode.FUSED_ROTATION_VECTOR
+        accel != null && gyro != null -> ImuMode.COMPLEMENTARY_FILTER
+        accel != null -> ImuMode.ACCELEROMETER_ONLY
+        else -> ImuMode.NONE
     }
 
     fun start() {
