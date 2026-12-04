@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_title">Rendimiento</string>
+    <string name="debug_auto">Auto</string>
+    <string name="debug_export_csv">CSV</string>
+    <string name="debug_fps_line">FPS %1$s · descartados %2$d</string>
+    <string name="debug_accelerator">Acelerador: %1$s</string>
+    <string name="debug_chain">Cadena: %1$s</string>
+    <string name="debug_thermal_unknown">Térmica: —</string>
+    <string name="debug_thermal">Térmica: %1$s · headroom(10 s) %2$s · modo %3$s</string>
+    <string name="debug_not_available">n/d</string>
+    <string name="debug_reduced">Bajó: %1$s</string>
+
+    <string name="debug_reduction_paused">Inferencia pausada</string>
+    <string name="debug_reduction_fps">FPS %1$d→%2$d</string>
+    <plurals name="debug_reduction_infer_every">
+        <item quantity="one">Inferencia en cada frame</item>
+        <item quantity="many">Inferencia cada %d frames</item>
+        <item quantity="other">Inferencia cada %d frames</item>
+    </plurals>
+    <string name="debug_reduction_resolution">Resolución %1$s→%2$s</string>
+    <string name="debug_reduction_input">Entrada %1$d→%2$d px</string>
+    <string name="debug_reduction_model">Modelo %1$s→%2$s</string>
+    <string name="debug_reduction_power">Eficiencia energética (ADPF)</string>
+
+    <string name="debug_model_not_loaded">Modelo sin cargar</string>
+    <string name="debug_model_missing">Modelo no instalado (%1$s): medición por mira central</string>
+    <string name="debug_model_no_spec">sin spec</string>
+    <string name="debug_model_loaded">%1$s en %2$s</string>
+    <string name="debug_model_failed">No se pudo cargar el modelo: %1$s</string>
+</resources>

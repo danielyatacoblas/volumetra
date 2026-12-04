@@ -7,7 +7,7 @@ data class PerfSnapshot(
     val accelerator: String?,
     val thermal: ThermalReading?,
     val mode: GovernorMode,
-    val reductions: List<String>
+    val reductions: List<Reduction>
 ) {
     companion object {
         val EMPTY = PerfSnapshot(
